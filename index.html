@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" as="image" href="img/enjamarine-hero-1920x1080.webp" imagesrcset="img/enjamarine-hero-1920x1080.webp 1920w, img/enjamarine-hero-3840x2160.webp 3840w" imagesizes="100vw" />
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -36,7 +37,15 @@
 
   <section id="inicio" class="hero">
     <div class="hero-media" aria-hidden="true">
-      <img class="hero-photo" src="img/hero-farm.jpg" alt="" />
+      <img
+        class="hero-photo"
+        src="img/enjamarine-hero-1920x1080.webp"
+        srcset="img/enjamarine-hero-1920x1080.webp 1920w, img/enjamarine-hero-2560x1440.webp 2560w, img/enjamarine-hero-3840x2160.webp 3840w"
+        sizes="100vw"
+        width="1920"
+        height="1080"
+        alt=""
+      />
     </div>
     <div class="hero-veil"></div>
     <div class="hero-content">
@@ -58,11 +67,11 @@
       <div class="about-story about-tile">
         <span class="about-glow" aria-hidden="true"></span>
         <p class="kicker dark">Quiénes somos</p>
-        <h2>Una empresa del sur, para la operación en mar.</h2>
+        <h2>Una empresa del sur, para la operación acuícola.</h2>
         <div class="about-copy">
           <p>
             Enjamarine es una empresa del sur de Chile, especializada en brindar
-            servicios de operarios de apoyo para empresas salmoneras.
+            servicios de operarios de apoyo para empresas de agua de mar y agua dulce.
           </p>
           <p>
             Somos un equipo comprometido, responsable y con experiencia en faenas
@@ -72,7 +81,7 @@
           <p>
             Nuestro compromiso es apoyar la operación de nuestros clientes con
             personal confiable y capacitado, y al mismo tiempo generar
-            oportunidades de trabajo digno y estable para nuestros operarios.
+            oportunidades de trabajo digno y estable para nuestro equipo de trabajo.
           </p>
         </div>
       </div>
@@ -109,25 +118,15 @@
   </section>
 
   <section class="stats">
-    <article>
-      <p>Servicios</p>
-      <strong>05</strong>
-      <span>líneas de apoyo en el centro</span>
-    </article>
-    <article>
-      <p>Modalidad</p>
-      <strong>02</strong>
-      <span>faena o personal fijo</span>
-    </article>
-    <article>
-      <p>Turnos</p>
-      <strong>7×7</strong>
-      <span>también 10×10 y 14×14</span>
-    </article>
-    <article>
-      <p>Continuidad</p>
-      <strong>24 h</strong>
-      <span>reemplazo de operario</span>
+    <article class="stat-continuity">
+      <div class="stat-clock" aria-hidden="true">
+        <span></span>
+      </div>
+      <div class="stat-copy">
+        <p>Continuidad</p>
+        <strong>24 h</strong>
+        <span>reemplazo de operario</span>
+      </div>
     </article>
   </section>
 
@@ -162,7 +161,6 @@
           <li>Manipulación y selección de peces</li>
           <li>Bombeo, desangrado, conteo y traslado</li>
           <li>Coordinación con planta, wellboat y centro</li>
-          <li>Bienestar animal e higiene</li>
         </ul>
       </article>
       <article class="shot">
@@ -187,8 +185,6 @@
         <ul>
           <li>Alimentación manual y automática</li>
           <li>Monitoreo visual del comportamiento de los peces</li>
-          <li>Limpieza de alimentadores, tolvas y líneas</li>
-          <li>Registro de consumo según el jefe de centro</li>
         </ul>
       </article>
       <article class="shot shot-wide">
@@ -199,7 +195,7 @@
         <h3>Apoyo general de centro</h3>
         <ul>
           <li>Limpieza y orden de pontón y pasillos</li>
-          <li>Mantención menor, cabullería y pintura</li>
+          <li>Mantención menor y cabullería</li>
           <li>Carga y descarga de materiales, alimento y equipos</li>
           <li>Apoyo logístico en muelle y traslados internos</li>
           <li>Reemplazo por licencias, vacaciones o peak de producción</li>
@@ -214,17 +210,17 @@
       <h2>Listos para entrar al centro.</h2>
       <ul>
         <li>Cursos de primeros auxilios, trabajo en altura y uso de EPP</li>
-        <li>Experiencia real en centros de cultivo de salmón</li>
+        <li>Experiencia real en centros de cultivo de agua de mar y agua dulce</li>
         <li>Evaluación física y psicológica apta para el centro</li>
         <li>Normas de seguridad, bioseguridad y medio ambiente</li>
-        <li>Supervisión permanente de nuestro representante en terreno</li>
+        <li>Supervisión permanente en terreno</li>
       </ul>
     </div>
     <div class="info-block">
       <p class="kicker dark">Formas de trabajo</p>
       <h2>Nos adaptamos a su turno.</h2>
       <ul>
-        <li><b>Cuadrillas por faena o turno:</b> armado, desarme y cosecha. Cobro por día o por faena.</li>
+        <li><b>Cuadrillas por faena o turno</b></li>
         <li><b>Personal permanente:</b> mortalidad, alimentación y apoyo general, con rotación programada.</li>
         <li>Turnos 7×7, 10×10, 14×14 o turnos especiales del mandante.</li>
         <li>Ingreso, inducción y seguridad según sus protocolos internos.</li>
@@ -237,17 +233,18 @@
       <p class="kicker dark">Contacto</p>
       <h2>Cuéntenos el centro y la dotación.</h2>
       <p>Cotización sin compromiso. Visitas en Puerto Montt, Calbuco y Chiloé.</p>
+      <a class="quote-mail" href="mailto:contacto@enjamarine.com">contacto@enjamarine.com</a>
       <div class="people-cards">
         <address>
           <b>Enrique Muñoz</b>
-          Representante legal<br />
-          <a href="mailto:enrique.munoz@enjamarine.com">enrique.munoz@enjamarine.com</a><br />
+          <span class="role">Representante legal</span>
+          <a href="mailto:enrique.munoz@enjamarine.com">enrique.munoz@enjamarine.com</a>
           <a href="tel:+56932913311">+56 9 3291 3311</a>
         </address>
         <address>
           <b>Javier Oyarzo</b>
-          Operaciones<br />
-          <a href="mailto:javier.oyarzo@enjamarine.com">javier.oyarzo@enjamarine.com</a><br />
+          <span class="role">Gerente de Operaciones</span>
+          <a href="mailto:javier.oyarzo@enjamarine.com">javier.oyarzo@enjamarine.com</a>
           <a href="tel:+56994846533">+56 9 9484 6533</a>
         </address>
       </div>
