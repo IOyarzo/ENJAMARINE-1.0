@@ -32,7 +32,8 @@ window.addEventListener("scroll", () => {
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener("click", (event) => {
     const id = anchor.getAttribute("href");
-    const target = id && id !== "#" ? document.querySelector(id) : null;
+    if (!id || id === "#") return;
+    const target = document.querySelector(id);
     if (!target) return;
     event.preventDefault();
     target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
@@ -54,9 +55,9 @@ if (!reduceMotion && "IntersectionObserver" in window) {
       }
       revealObserver.unobserve(entry.target);
     });
-  }, { threshold: 0.16, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: 0.08, rootMargin: "0px 0px -4% 0px" });
   document.querySelectorAll(".reveal").forEach((el, index) => {
-    el.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
+    el.style.transitionDelay = `${Math.min(index % 3, 2) * 40}ms`;
     revealObserver.observe(el);
   });
 }

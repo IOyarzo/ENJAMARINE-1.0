@@ -7,12 +7,15 @@ from email.message import EmailMessage
 from html import escape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 MAIL_TO = "ivanoyarzo15@gmail.com"
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
+API_ORIGIN = os.environ.get("ENJAMARINE_API", "http://127.0.0.1:8010")
 
 
 def load_env():
@@ -144,16 +147,42 @@ class SiteHandler(SimpleHTTPRequestHandler):
         origin = self.headers.get("Origin", "")
         if origin.startswith("http://127.0.0.1") or origin.startswith("http://localhost"):
             self.send_header("Access-Control-Allow-Origin", origin)
-            self.send_header("Access-Control-Allow-Headers", "Content-Type")
-            self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+        path = urlparse(self.path).path.lower()
+        if path in ("/", "/index.html") or path.endswith((".html", ".css", ".js")):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
         super().end_headers()
 
     def do_OPTIONS(self):
+        if urlparse(self.path).path.startswith("/api/") and urlparse(self.path).path.rstrip("/") != "/api/cotizar":
+            self._proxy()
+            return
         self.send_response(204)
         self.end_headers()
 
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path.startswith("/api/") or path.startswith("/media/"):
+            self._proxy()
+            return
+        if path == "/portal":
+            self.send_response(302)
+            self.send_header("Location", "/portal/")
+            self.end_headers()
+            return
+        if path.startswith("/portal/"):
+            target = ROOT / path.lstrip("/")
+            if path == "/portal/" or not target.exists() or target.is_dir():
+                self.path = "/portal/index.html"
+        super().do_GET()
+
     def do_POST(self):
         path = urlparse(self.path).path.rstrip("/")
+        if path.startswith("/api/") and path != "/api/cotizar":
+            self._proxy()
+            return
         if path != "/api/cotizar":
             self.send_error(404)
             return
@@ -183,6 +212,41 @@ class SiteHandler(SimpleHTTPRequestHandler):
             self._json(500, {"ok": False, "error": "send"})
             return
         self._json(200, {"ok": True})
+
+    def do_PUT(self):
+        self._proxy()
+
+    def do_PATCH(self):
+        self._proxy()
+
+    def do_DELETE(self):
+        self._proxy()
+
+    def _proxy(self):
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        body = self.rfile.read(length) if length else None
+        request = Request(f"{API_ORIGIN}{self.path}", data=body, method=self.command)
+        for header in ("Content-Type", "Authorization", "Accept"):
+            value = self.headers.get(header)
+            if value:
+                request.add_header(header, value)
+        try:
+            with urlopen(request, timeout=20) as response:
+                payload = response.read()
+                self.send_response(response.status)
+                self.send_header("Content-Type", response.headers.get("Content-Type", "application/json"))
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+        except HTTPError as error:
+            payload = error.read()
+            self.send_response(error.code)
+            self.send_header("Content-Type", error.headers.get("Content-Type", "application/json"))
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+        except URLError:
+            self._json(503, {"detail": "El backend no está disponible."})
 
     def _json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")

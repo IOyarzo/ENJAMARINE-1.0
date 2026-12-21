@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-navy: #08263d;
+  --color-sea: #0b3a62;
+  --color-deep: #051820;
+  --color-aqua: #1b8fb0;
+  --color-mint: #8ee0ee;
+  --color-foam: #eef6f8;
+  --color-ink: #10212b;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: #f4f7f8;
+  color: #10212b;
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 0.9rem;
+  border: 1px solid #d7e3ea;
+  background: #fff;
+  color: #10212b;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #1b8fb0;
+  box-shadow: 0 0 0 4px rgba(27, 143, 176, 0.14);
+}
+
+table { border-collapse: separate; border-spacing: 0; }
+thead th {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
