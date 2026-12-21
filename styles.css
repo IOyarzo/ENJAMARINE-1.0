@@ -242,8 +242,31 @@ h1, h2, h3 {
   from { transform: scale(1.04) translate3d(0, 0, 0); }
   to { transform: scale(1.08) translate3d(-2%, -1.2%, 0); }
 }
-@media (max-aspect-ratio: 1/1) {
-  .hero-photo { object-position: 70% 60%; }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .hero-media {
+    background: #071820;
+  }
+  .hero-media::before {
+    content: "";
+    position: absolute;
+    inset: -18px;
+    background: url("img/enjamarine-hero-1920x1080.webp") 60% 55% / cover no-repeat;
+    filter: blur(16px) saturate(0.92) brightness(0.38);
+    transform: scale(1.06);
+  }
+  .hero-photo {
+    position: absolute;
+    top: 78px;
+    left: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    object-position: center top;
+    animation: none;
+    transform: none;
+    z-index: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-photo,
