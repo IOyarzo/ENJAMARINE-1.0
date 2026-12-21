@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=7" />
   <link rel="preload" as="image" href="img/enjamarine-hero-1920x1080.webp" imagesrcset="img/enjamarine-hero-1920x1080.webp 1920w, img/enjamarine-hero-3840x2160.webp 3840w" imagesizes="100vw" />
 </head>
 <body>
@@ -31,7 +31,9 @@
     </nav>
     <div class="nav-end">
       <a class="nav-btn" href="#contacto">Cotizar</a>
-      <button class="menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <button class="menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </header>
 
@@ -50,7 +52,48 @@
     <div class="hero-veil"></div>
     <div class="hero-content">
       <p class="badge">Inversiones Enjamarine SpA</p>
-      <h1>Servicios <em>acuícolas.</em></h1>
+      <h1>Servicios <span class="hero-title-tail"><em>acuícolas.</em><span class="hero-leap" aria-hidden="true">
+        <span class="hero-leap-stage">
+          <span class="hero-leap-fish">
+          <svg viewBox="0 0 168 72" focusable="false">
+            <defs>
+              <linearGradient id="enja-salmon-body" x1="28" y1="10" x2="154" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e7f8fb"/>
+                <stop offset="34%" stop-color="#9fe4ef"/>
+                <stop offset="68%" stop-color="#4eb4c8"/>
+                <stop offset="100%" stop-color="#1b8fb0"/>
+              </linearGradient>
+              <linearGradient id="enja-salmon-belly" x1="52" y1="34" x2="140" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f7fdfe" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#d4f1f6" stop-opacity="0.15"/>
+              </linearGradient>
+            </defs>
+            <g class="hero-leap-tail">
+              <path d="M40 36c-7-1-14-8-24-20-2 8-1 14 1 20-2 6-3 12-1 20 10-12 17-19 24-20Z" fill="#6ec6d6"/>
+              <path d="M38 36c-5-1-10-6-17-14 1 6 1 10 2 14-1 4-1 8-2 14 7-8 12-13 17-14Z" fill="#c5eef4" opacity="0.5"/>
+            </g>
+            <path d="M38 36c6-4 10-6 16-7 8-9 24-16 46-16 18 0 34 5 46 13 6 4 11 8 14 10 2 1 3 2 3 3s-1 2-3 3c-3 2-8 6-14 10-12 8-28 13-46 13-22 0-38-7-46-16-6-1-10-3-16-7Z" fill="url(#enja-salmon-body)"/>
+            <path d="M58 40c12 9 28 13 46 12 16-1 30-6 40-14-10 10-24 16-42 17-20 1-36-4-48-13 1-1 3-2 4-2Z" fill="url(#enja-salmon-belly)"/>
+            <path d="M78 14c5-9 16-12 26-6-7 3-13 6-18 10-3-1-6-2-8-4Z" fill="#187ea0"/>
+            <path d="M118 20c3-4 8-5 12-2-3 2-6 3-8 5-2 0-3-1-4-3Z" fill="#1b8fb0"/>
+            <path d="M96 50c-1 7-6 13-13 16 5-6 8-11 9-16 1 0 3 0 4 0Z" fill="#5ebfd0"/>
+            <path d="M112 50c2 6 1 11-3 15 1-5 1-10 0-14 1-1 2-1 3-1Z" fill="#4eafc2" opacity="0.9"/>
+            <path d="M70 34c18-2 38-1 56 4" fill="none" stroke="#eaf9fb" stroke-width="1.3" stroke-linecap="round" opacity="0.38"/>
+            <path d="M148 34c4 1 7 3 9 5" fill="none" stroke="#0b3a62" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+            <circle cx="140" cy="31" r="3.3" fill="#08263d"/>
+            <circle cx="141.2" cy="30" r="1.15" fill="#eef6f8"/>
+          </svg>
+          </span>
+        </span>
+        <i class="hero-leap-ripple"></i>
+        <i class="hero-leap-ripple"></i>
+        <i class="hero-leap-splash"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+      </span></span></h1>
       <p class="hero-sub">
         Operarios para centros de cultivo en mar. Armamos la cuadrilla,
         cubrimos el turno y el centro sigue operando.
@@ -64,7 +107,7 @@
 
   <section id="nosotros" class="about">
     <div class="about-bento">
-      <div class="about-story about-tile">
+      <div class="about-story about-tile reveal">
         <span class="about-glow" aria-hidden="true"></span>
         <p class="kicker dark">Quiénes somos</p>
         <h2>Una empresa del sur, para la operación acuícola.</h2>
@@ -85,7 +128,7 @@
           </p>
         </div>
       </div>
-      <article class="about-card about-mission about-tile">
+      <article class="about-card about-mission about-tile reveal">
         <span class="about-glow" aria-hidden="true"></span>
         <p class="kicker dark">Misión</p>
         <h3>Apoyo confiable en cada faena.</h3>
@@ -97,7 +140,7 @@
           desarrollo de nuestros trabajadores.
         </p>
       </article>
-      <article class="about-card about-vision about-card-dark about-tile">
+      <article class="about-card about-vision about-card-dark about-tile reveal">
         <span class="about-glow" aria-hidden="true"></span>
         <span class="about-tide" aria-hidden="true"></span>
         <p class="kicker light">Visión</p>
@@ -109,7 +152,7 @@
           de relaciones de largo plazo con nuestros clientes.
         </p>
       </article>
-      <blockquote class="about-quote about-tile">
+      <blockquote class="about-quote about-tile reveal">
         <span class="about-glow" aria-hidden="true"></span>
         <p>Si a nuestros clientes les va bien, a todos nos va bien.</p>
         <i class="about-quote-line" aria-hidden="true"></i>
@@ -118,7 +161,7 @@
   </section>
 
   <section class="stats">
-    <article class="stat-continuity">
+    <article class="stat-continuity reveal">
       <div class="stat-clock" aria-hidden="true">
         <span></span>
       </div>
@@ -131,12 +174,12 @@
   </section>
 
   <section id="servicios" class="services">
-    <div class="intro">
+    <div class="intro reveal">
       <p class="kicker dark">Nuestros servicios</p>
       <h2>Apoyo con personal en terreno.</h2>
     </div>
     <div class="shots">
-      <article class="shot">
+      <article class="shot reveal">
         <div class="shot-frame">
           <img src="img/svc-armado.jpg" alt="Operarios en redes de un centro de cultivo" />
           <span class="shot-tag">01</span>
@@ -150,7 +193,7 @@
           <li>Personal para altura, agua y carga física</li>
         </ul>
       </article>
-      <article class="shot">
+      <article class="shot reveal">
         <div class="shot-frame">
           <img src="img/svc-cosecha.jpg" alt="Faena de cosecha en mar" />
           <span class="shot-tag">02</span>
@@ -163,7 +206,7 @@
           <li>Coordinación con planta, wellboat y centro</li>
         </ul>
       </article>
-      <article class="shot">
+      <article class="shot reveal">
         <div class="shot-frame">
           <img src="img/svc-mortalidad.jpg" alt="Apoyo operacional en pontón" />
           <span class="shot-tag">03</span>
@@ -176,7 +219,7 @@
           <li>Apoyo en el control de mortalidad</li>
         </ul>
       </article>
-      <article class="shot">
+      <article class="shot reveal">
         <div class="shot-frame">
           <img src="img/svc-alimentacion.jpg" alt="Alimentación en centro de cultivo" />
           <span class="shot-tag">04</span>
@@ -187,7 +230,7 @@
           <li>Monitoreo visual del comportamiento de los peces</li>
         </ul>
       </article>
-      <article class="shot shot-wide">
+      <article class="shot shot-wide reveal">
         <div class="shot-frame">
           <img src="img/svc-general.jpg" alt="Apoyo general en pontón y muelle" />
           <span class="shot-tag">05</span>
@@ -205,7 +248,7 @@
   </section>
 
   <section id="trabajo" class="trabajo">
-    <div class="info-block">
+    <div class="info-block reveal">
       <p class="kicker dark">Personal</p>
       <h2>Listos para entrar al centro.</h2>
       <ul>
@@ -216,7 +259,7 @@
         <li>Supervisión permanente en terreno</li>
       </ul>
     </div>
-    <div class="info-block">
+    <div class="info-block reveal">
       <p class="kicker dark">Formas de trabajo</p>
       <h2>Nos adaptamos a su turno.</h2>
       <ul>
@@ -229,7 +272,7 @@
   </section>
 
   <section id="contacto" class="contact">
-    <div>
+    <div class="reveal">
       <p class="kicker dark">Contacto</p>
       <h2>Cuéntenos el centro y la dotación.</h2>
       <p>Cotización sin compromiso. Visitas en Puerto Montt, Calbuco y Chiloé.</p>
@@ -249,7 +292,7 @@
         </address>
       </div>
     </div>
-    <form id="lead-form">
+    <form id="lead-form" class="reveal">
       <div class="form-progress" aria-hidden="true"></div>
       <input name="nombre" required placeholder="Nombre" autocomplete="name" />
       <input name="empresa" required placeholder="Empresa o centro" />
@@ -288,6 +331,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="mail-config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

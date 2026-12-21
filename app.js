@@ -3,6 +3,22 @@ const menu = document.querySelector(".menu");
 const links = document.querySelector(".links");
 const progress = document.querySelector(".scroll-progress");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const navLinks = [...(links?.querySelectorAll("a") || [])];
+const sections = [...document.querySelectorAll("section[id]")];
+
+function setActiveNav() {
+  const marker = window.scrollY + 140;
+  let current = sections[0]?.id;
+  sections.forEach((section) => {
+    if (section.offsetTop <= marker) current = section.id;
+  });
+  navLinks.forEach((link) => {
+    const active = link.getAttribute("href") === `#${current}`;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
 
 window.addEventListener("scroll", () => {
   nav?.classList.toggle("scrolled", window.scrollY > 40);
@@ -10,7 +26,42 @@ window.addEventListener("scroll", () => {
   if (progress && max > 0) {
     progress.style.width = `${(window.scrollY / max) * 100}%`;
   }
+  setActiveNav();
+}, { passive: true });
+
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener("click", (event) => {
+    const id = anchor.getAttribute("href");
+    const target = id && id !== "#" ? document.querySelector(id) : null;
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", id);
+  });
 });
+
+if (!reduceMotion && "IntersectionObserver" in window) {
+  document.documentElement.classList.add("reveal-ready");
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      if (entry.target.classList.contains("about-quote")) {
+        entry.target.querySelector(".about-quote-line")?.classList.add("is-drawn");
+      }
+      if (entry.target.classList.contains("about-tile")) {
+        window.setTimeout(() => entry.target.classList.add("is-settled"), 800);
+      }
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.16, rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach((el, index) => {
+    el.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
+    revealObserver.observe(el);
+  });
+}
+
+setActiveNav();
 
 menu?.addEventListener("click", () => {
   const open = links.classList.toggle("open");
@@ -177,29 +228,6 @@ if (window.gsap && window.ScrollTrigger && !reduceMotion) {
   });
 
   const aboutTiles = gsap.utils.toArray(".about-tile");
-  gsap.from(aboutTiles, {
-    scrollTrigger: { trigger: ".about", start: "top 82%" },
-    y: 36,
-    opacity: 0,
-    duration: 0.8,
-    stagger: 0.12,
-    ease: "power3.out",
-  });
-  gsap.from(".about-copy p", {
-    scrollTrigger: { trigger: ".about-copy", start: "top 88%" },
-    y: 16,
-    opacity: 0,
-    duration: 0.6,
-    stagger: 0.12,
-    ease: "power2.out",
-  });
-  gsap.to(".about-quote-line", {
-    scrollTrigger: { trigger: ".about-quote", start: "top 90%" },
-    scaleX: 1,
-    duration: 1.1,
-    ease: "power2.out",
-  });
-
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   aboutTiles.forEach((tile) => {
     const glow = tile.querySelector(".about-glow");
@@ -235,42 +263,5 @@ if (window.gsap && window.ScrollTrigger && !reduceMotion) {
       });
       tile.classList.remove("is-hot");
     });
-  });
-
-
-  gsap.from(".shot", {
-    scrollTrigger: {
-      trigger: "#servicios",
-      start: "top 78%",
-    },
-    y: 40,
-    opacity: 0,
-    duration: 0.7,
-    stagger: 0.1,
-    ease: "power2.out",
-  });
-
-  gsap.from(".info-block", {
-    scrollTrigger: {
-      trigger: "#trabajo",
-      start: "top 80%",
-    },
-    y: 32,
-    opacity: 0,
-    duration: 0.7,
-    stagger: 0.12,
-    ease: "power2.out",
-  });
-
-  gsap.from("#contacto > *", {
-    scrollTrigger: {
-      trigger: "#contacto",
-      start: "top 80%",
-    },
-    y: 28,
-    opacity: 0,
-    duration: 0.7,
-    stagger: 0.12,
-    ease: "power2.out",
   });
 }
