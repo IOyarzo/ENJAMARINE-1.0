@@ -1,6 +1,13 @@
 const ACCESS = "enjamarine.access";
 const REFRESH = "enjamarine.refresh";
 
+export function apiUrl(path: string) {
+  if (/^https?:\/\//i.test(path)) return path;
+  const host = window.location.hostname;
+  const origin = host === "enjamarine.cl" || host === "www.enjamarine.cl" ? "https://api.enjamarine.cl" : "";
+  return `${origin}${path}`;
+}
+
 export function getAccess() {
   return localStorage.getItem(ACCESS);
 }
@@ -18,7 +25,7 @@ export function clearTokens() {
 async function refreshAccess() {
   const refresh = localStorage.getItem(REFRESH);
   if (!refresh) return null;
-  const response = await fetch("/api/auth/refresh/", {
+  const response = await fetch(apiUrl("/api/auth/refresh/"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh }),
@@ -41,12 +48,12 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const token = getAccess();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  let response = await fetch(path, { ...options, headers });
+  let response = await fetch(apiUrl(path), { ...options, headers });
   if (response.status === 401 && localStorage.getItem(REFRESH)) {
     const next = await refreshAccess();
     if (next) {
       headers.set("Authorization", `Bearer ${next}`);
-      response = await fetch(path, { ...options, headers });
+      response = await fetch(apiUrl(path), { ...options, headers });
     }
   }
   if (!response.ok) {

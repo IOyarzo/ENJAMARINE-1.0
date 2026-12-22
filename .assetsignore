@@ -1,0 +1,16 @@
+backend
+frontend
+mail
+.vscode
+.git
+.gitignore
+.env
+.env.example
+firma.html
+server.py
+render.yaml
+Procfile
+runtime.txt
+worker.js
+wrangler.jsonc
+.assetsignore

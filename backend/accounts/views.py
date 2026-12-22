@@ -39,6 +39,12 @@ def client_ip(request):
     return request.META.get("REMOTE_ADDR")
 
 
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def health_view(request):
+    return Response({"ok": True, "service": "enjamarine-api"})
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def login_view(request):

@@ -11,6 +11,7 @@ from .views import (
     access_catalog_view,
     activate_view,
     dashboard_view,
+    health_view,
     invite_status_view,
     login_view,
     logout_view,
@@ -26,6 +27,7 @@ router.register("access-logs", AccessLogViewSet, basename="access-logs")
 router.register("audit-logs", AuditLogViewSet, basename="audit-logs")
 
 urlpatterns = [
+    path("health/", health_view),
     path("auth/login/", login_view),
     path("auth/refresh/", RefreshView.as_view()),
     path("auth/logout/", logout_view),

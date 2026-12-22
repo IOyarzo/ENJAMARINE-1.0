@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { api, apiList, getAccess } from "../api";
+import { api, apiList, apiUrl, getAccess } from "../api";
 import { useAuth } from "../auth";
 import { SignaturePad } from "../components/SignaturePad";
 
@@ -102,7 +102,7 @@ function money(value: string | null | undefined) {
 
 async function openAuthorized(path: string) {
   const token = getAccess();
-  const response = await fetch(path, { cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const response = await fetch(apiUrl(path), { cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!response.ok) throw new Error("No se pudo abrir el documento.");
   const blob = await response.blob();
   window.open(URL.createObjectURL(blob), "_blank");

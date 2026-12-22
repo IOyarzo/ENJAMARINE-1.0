@@ -6,3 +6,6 @@ backend/staticfiles/
 backend/**/__pycache__/
 frontend/node_modules/
 frontend/dist/
+enjamarine-datos.json
+*.dump.json
+
