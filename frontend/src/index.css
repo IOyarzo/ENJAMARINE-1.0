@@ -15,10 +15,15 @@
 html, body, #root { min-height: 100%; }
 body {
   margin: 0;
-  background: #f4f7f8;
+  background: #f4f8f9;
   color: #10212b;
   font-family: var(--font-sans);
   letter-spacing: -0.011em;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(27, 143, 176, 0.4);
+  outline-offset: 2px;
 }
 
 h1, h2, h3, .font-display {

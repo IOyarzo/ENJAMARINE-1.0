@@ -1,0 +1,34 @@
+/* Capa de accesibilidad y lectura sobre el rediseño visual. */
+
+.skip-link:focus {
+  outline: 3px solid #8ee0ee;
+  outline-offset: 3px;
+}
+
+.menu { color: inherit; }
+
+.hero-actions .btn {
+  min-height: 48px;
+}
+
+.contact input,
+.contact select,
+.contact textarea {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.contact textarea { min-height: 112px; }
+
+.contact button[type="submit"] { min-height: 50px; }
+
+.mobile-cta[hidden] { display: none !important; }
+
+@media (max-width: 900px) {
+  .nav-btn { display: none; }
+  .hero-content { padding-bottom: 16vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.light { animation: none; }
+}

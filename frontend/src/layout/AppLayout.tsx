@@ -96,9 +96,12 @@ export function AppLayout() {
         <div className="flex h-full flex-col px-3 py-5">
           <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} px-2`}>
             {!collapsed && (
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mint">ENJAMARINE</p>
-                <h1 className="mt-1 text-lg font-bold">Intranet</h1>
+              <div className="flex items-center gap-3">
+                <img src="/img/logo-mark-light.png" alt="" className="h-10 w-10 object-contain" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mint">ENJAMARINE</p>
+                  <h1 className="mt-1 text-lg font-bold">Intranet</h1>
+                </div>
               </div>
             )}
             <button className="hidden rounded-xl p-2 text-white/70 hover:bg-white/10 lg:inline-flex" onClick={toggleCollapsed} aria-label={collapsed ? "Expandir menú" : "Contraer menú"}>
@@ -185,23 +188,26 @@ export function AppLayout() {
               </span>
             ))}
           </nav>
-          <div className="ml-auto text-right">
-            <p className="text-sm font-bold text-navy">{user?.first_name} {user?.last_name}</p>
-            <p className="text-xs text-[#5b717a]">{user?.rut || user?.email}</p>
+          <div className="ml-auto min-w-0 text-right">
+            <p className="truncate text-sm font-bold text-navy lg:hidden">{crumbsFor(location.pathname).at(-1)?.label}</p>
+            <p className="hidden text-sm font-bold text-navy lg:block">{user?.first_name} {user?.last_name}</p>
+            <p className="hidden text-xs text-[#5b717a] lg:block">{user?.rut || user?.email}</p>
           </div>
         </header>
         <main className="px-4 py-6 lg:px-8">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          <div className="w-full">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+              >
+                <Outlet />
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </main>
       </div>
     </div>

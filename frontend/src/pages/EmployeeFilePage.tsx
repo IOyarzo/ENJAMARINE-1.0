@@ -407,13 +407,11 @@ export function EmployeeFilePage() {
       {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <ol className="grid gap-2 rounded-3xl border border-[#d7e3ea] bg-white p-4 shadow-sm md:grid-cols-2 xl:grid-cols-4">
         {[
-          { id: "datos", label: "1. Ficha creada", done: true },
-          { id: "laboral", label: "2. Datos personales y laborales", done: Boolean(employee.rut && employee.position) },
-          { id: "contratos", label: "3. Contrato y documentos", done: data.contracts.length > 0 },
+          { id: "datos", label: "1. Datos personales", done: Boolean(employee.rut && employee.first_name && employee.last_name) },
+          { id: "laboral", label: "2. Datos laborales", done: Boolean(employee.position) },
+          { id: "contratos", label: "3. Contrato", done: data.contracts.length > 0 },
           { id: "firmas", label: "4. Firmas", done: data.signatures.some((item) => item.status === "signed") || data.contracts.some((item) => item.sign_status === "signed") },
-          { id: "laboral", label: "5. Cuenta de portal", done: Boolean(data.account) },
-          { id: "laboral", label: "6. RUT, rol y permisos", done: Boolean(data.account?.rut && data.account.role_name) },
-          { id: "laboral", label: "7. Contraseña de acceso", done: Boolean(data.account && !data.account.must_set_password) },
+          { id: "laboral", label: "5. Cuenta, RUT y contraseña", done: Boolean(data.account?.rut && data.account.role_name && !data.account.must_set_password) },
         ].map((step) => (
           <li key={step.label}>
             <button className={`w-full rounded-2xl px-3 py-2 text-left text-sm font-semibold ${step.done ? "bg-emerald-50 text-emerald-800" : "bg-foam text-sea"}`} onClick={() => setParams({ tab: step.id })}>

@@ -146,6 +146,7 @@ def dashboard_view(request):
                     "id": -item.id,
                     "title": f"Contrato {item.code} próximo a vencer",
                     "body": f"{item.employee.full_name} · término {item.end_date}",
+                    "href": f"/personal/{item.employee_id}",
                 })
         pending_total = pending_signatures or pending_contracts
         if pending_total:
@@ -153,6 +154,7 @@ def dashboard_view(request):
                 "id": -900000,
                 "title": "Documentos pendientes de firma",
                 "body": f"Hay {pending_total} documento(s) o firma(s) pendiente(s).",
+                "href": "/personal",
             })
     if user.has_module_perm("pontoons", "view"):
         payload["cards"]["pontoons_operational"] = Pontoon.objects.filter(status=Pontoon.Status.OPERATIONAL).count()

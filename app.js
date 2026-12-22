@@ -20,6 +20,17 @@ function setActiveNav() {
   });
 }
 
+const mobileCta = document.querySelector(".mobile-cta");
+
+function syncMobileCta() {
+  if (!mobileCta) return;
+  const contact = document.querySelector("#contacto");
+  const footer = document.querySelector("footer");
+  const contactVisible = contact ? contact.getBoundingClientRect().top < window.innerHeight - 96 : false;
+  const footerVisible = footer ? footer.getBoundingClientRect().top < window.innerHeight - 24 : false;
+  mobileCta.hidden = contactVisible || footerVisible;
+}
+
 window.addEventListener("scroll", () => {
   nav?.classList.toggle("scrolled", window.scrollY > 40);
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -27,7 +38,10 @@ window.addEventListener("scroll", () => {
     progress.style.width = `${(window.scrollY / max) * 100}%`;
   }
   setActiveNav();
+  syncMobileCta();
 }, { passive: true });
+
+syncMobileCta();
 
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener("click", (event) => {
@@ -47,9 +61,6 @@ if (!reduceMotion && "IntersectionObserver" in window) {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add("is-visible");
-      if (entry.target.classList.contains("about-quote")) {
-        entry.target.querySelector(".about-quote-line")?.classList.add("is-drawn");
-      }
       if (entry.target.classList.contains("about-tile")) {
         window.setTimeout(() => entry.target.classList.add("is-settled"), 800);
       }
@@ -104,6 +115,23 @@ form?.addEventListener("submit", async (event) => {
 
   if (!useEmailJs && !accessKey) {
     note.textContent = "Falta configurar el envío. Completa EmailJS en mail-config.js.";
+    note.classList.add("is-error");
+    note.hidden = false;
+    return;
+  }
+
+  const nombreCheck = form.nombre.value.trim();
+  const empresaCheck = form.empresa.value.trim();
+  const emailCheck = form.email.value.trim();
+  const interesCheck = form.interes.value.trim();
+  if (!nombreCheck || !empresaCheck || !emailCheck || !interesCheck) {
+    note.textContent = "Completa nombre, empresa, correo y el servicio que necesitas.";
+    note.classList.add("is-error");
+    note.hidden = false;
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCheck)) {
+    note.textContent = "Ingresa un correo válido para poder responderte.";
     note.classList.add("is-error");
     note.hidden = false;
     return;
@@ -221,48 +249,45 @@ if (window.gsap && window.ScrollTrigger && !reduceMotion) {
   gsap.registerPlugin(ScrollTrigger);
 
   gsap.from(".hero-content > *", {
-    y: 36,
+    y: 28,
     opacity: 0,
-    duration: 0.9,
-    stagger: 0.12,
+    duration: 0.95,
+    stagger: 0.1,
     ease: "power3.out",
   });
 
-  const aboutTiles = gsap.utils.toArray(".about-tile");
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
-  aboutTiles.forEach((tile) => {
-    const glow = tile.querySelector(".about-glow");
-    if (!finePointer) return;
-    tile.addEventListener("pointermove", (event) => {
-      const box = tile.getBoundingClientRect();
-      const x = event.clientX - box.left;
-      const y = event.clientY - box.top;
-      if (glow) {
-        glow.style.left = `${x}px`;
-        glow.style.top = `${y}px`;
-      }
-      const rx = ((y / box.height) - 0.5) * -7;
-      const ry = ((x / box.width) - 0.5) * 9;
-      gsap.to(tile, {
-        rotateX: rx,
-        rotateY: ry,
-        y: -6,
-        duration: 0.35,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-      tile.classList.add("is-hot");
+  gsap.to(".hero-photo", {
+    yPercent: 12,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".hero",
+      start: "top top",
+      end: "bottom top",
+      scrub: true,
+    },
+  });
+
+  gsap.utils.toArray(".shot-frame img, .about-photo img, .crew-photo img").forEach((image) => {
+    gsap.fromTo(image, { yPercent: -6 }, {
+      yPercent: 6,
+      ease: "none",
+      scrollTrigger: {
+        trigger: image,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+      },
     });
-    tile.addEventListener("pointerleave", () => {
-      gsap.to(tile, {
-        rotateX: 0,
-        rotateY: 0,
-        y: 0,
-        duration: 0.5,
-        ease: "power3.out",
-        overwrite: "auto",
-      });
-      tile.classList.remove("is-hot");
-    });
+  });
+
+  gsap.from(".stat-copy strong", {
+    y: 24,
+    opacity: 0,
+    duration: 0.8,
+    ease: "power2.out",
+    scrollTrigger: {
+      trigger: ".stat-continuity",
+      start: "top 80%",
+    },
   });
 }

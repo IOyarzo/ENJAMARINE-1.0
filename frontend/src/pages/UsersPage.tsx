@@ -1,5 +1,6 @@
 import { Copy, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { api, apiList } from "../api";
 import { ACCESS_MODULES, ACTION_OPTIONS, fullPermissions } from "../access";
 import { useAuth } from "../auth";
@@ -95,6 +96,14 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     load();
   }, []);
+
+  useEffect(() => {
+    if (success) toast.success(success);
+  }, [success]);
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
 
   const filtered = useMemo(() => {
     const text = query.trim().toLowerCase();
@@ -308,7 +317,31 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
       {success && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
       {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-      <div className="overflow-x-auto rounded-3xl border border-[#d7e3ea] bg-white">
+      <div className="grid gap-3 md:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-3xl border border-[#d7e3ea] bg-white p-5 text-sm text-[#5b717a]">
+            <p className="font-semibold text-navy">Sin registros para mostrar</p>
+            <p className="mt-1">No hay usuarios habilitados.</p>
+          </div>
+        ) : filtered.map((row) => (
+          <article key={row.id} className="rounded-3xl border border-[#d7e3ea] bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold text-navy">{row.code}</p>
+                <p className="mt-1 text-sm">{loginLabel(row)}</p>
+                <p className="mt-1 text-xs text-[#5b717a]">{row.employee_name || "Sin trabajador"} · {row.account_type_label || row.role_name}</p>
+              </div>
+              <Badge tone={!row.is_active ? "danger" : row.must_set_password ? "warning" : "success"}>{accountStatus(row)}</Badge>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {can("users", "edit") && <button className="rounded-full border border-[#d7e3ea] px-3 py-2 text-sm font-bold text-navy" onClick={() => openEdit(row)}>Editar permisos</button>}
+              {can("users", "edit") && <button className="rounded-full border border-[#d7e3ea] px-3 py-2 text-sm font-bold text-navy" onClick={() => { setPendingReset(row); setResetPassword(""); setResetConfirm(""); }}>Restablecer contraseña</button>}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-3xl border border-[#d7e3ea] bg-white md:block">
         <table className="min-w-full text-left text-sm">
           <thead className="bg-foam text-sea">
             <tr>

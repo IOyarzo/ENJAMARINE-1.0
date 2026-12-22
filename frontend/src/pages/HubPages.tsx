@@ -71,8 +71,8 @@ export function OperationsHubPage() {
   const workConfig = MODULES.find((item) => item.key === "work_orders");
   const tabs = useMemo(
     () => [
-      ...(can("logbooks") ? [{ id: "bandeja", label: "Bandeja de trabajos" }] : []),
-      ...(can("work_orders") ? [{ id: "ordenes", label: "Órdenes de trabajo" }] : []),
+      ...(can("logbooks") ? [{ id: "bandeja", label: "Trabajos en terreno" }] : []),
+      ...(can("work_orders") ? [{ id: "ordenes", label: "Órdenes de planificación" }] : []),
     ],
     [can],
   );
@@ -85,9 +85,12 @@ export function OperationsHubPage() {
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Operaciones</p>
         <h1 className="mt-1 text-3xl font-bold text-navy">Bitácora y trabajos</h1>
-        <p className="mt-2 text-sm text-[#5b717a]">Asigna el trabajo una sola vez. La bitácora conserva un registro compartido y cada trabajador mantiene su participación.</p>
+        <p className="mt-2 text-sm text-[#5b717a]">La bandeja registra la ejecución en terreno. Las órdenes quedan para planificar, asignar y revisar el trabajo.</p>
       </div>
       <Tabs tabs={tabs} current={current} onChange={(id) => setParams({ vista: id })} />
+      {current === "ordenes" && (
+        <p className="rounded-2xl bg-white px-4 py-3 text-sm text-[#5b717a] shadow-sm">Cuando el equipo entra al centro, el avance, el ingreso y el cumplimiento se registran en Trabajos en terreno.</p>
+      )}
       {current === "bandeja" ? <LogbookPage embedded /> : workConfig ? <ModulePage embedded config={workConfig} /> : null}
     </div>
   );
@@ -100,13 +103,13 @@ export function WarehouseHubPage() {
   const deliveries = MODULES.find((item) => item.key === "deliveries");
   const tabs = useMemo(
     () => [
-      ...(can("deliveries", "create") ? [{ id: "flujo", label: "Nueva entrega" }] : []),
-      ...(can("inventory") ? [{ id: "productos", label: "Productos" }] : []),
-      ...(can("inventory") ? [{ id: "movimientos", label: "Movimientos" }] : []),
+      ...(can("inventory") ? [{ id: "productos", label: "Stock" }] : []),
       ...(can("deliveries") ? [{ id: "entregas", label: "Entregas" }] : []),
+      ...(can("deliveries", "create") ? [{ id: "flujo", label: "Despachar" }] : []),
       ...(can("deliveries") ? [{ id: "solicitudes", label: "Solicitudes" }] : []),
-      ...(can("inventory") ? [{ id: "gastos", label: "Gastos" }] : []),
+      ...(can("inventory") ? [{ id: "movimientos", label: "Movimientos" }] : []),
       ...(can("inventory") ? [{ id: "bodegas", label: "Bodegas" }] : []),
+      ...(can("inventory") ? [{ id: "gastos", label: "Gastos" }] : []),
     ],
     [can],
   );
@@ -122,7 +125,7 @@ export function WarehouseHubPage() {
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Operaciones</p>
         <h1 className="mt-1 text-3xl font-bold text-navy">Inventario y entregas</h1>
-        <p className="mt-2 text-sm text-[#5b717a]">Registra el material, el solicitante y el pontón en un solo flujo. Al recepcionar, el stock se actualiza solo.</p>
+        <p className="mt-2 text-sm text-[#5b717a]">Revisa el stock, despacha al pontón y confirma la recepción. Bodegas, movimientos y gastos quedan para la mantención del inventario.</p>
       </div>
       <Tabs tabs={tabs} current={current} onChange={(id) => setParams({ seccion: id })} />
       {current === "flujo" && <DeliveryFlowPage />}

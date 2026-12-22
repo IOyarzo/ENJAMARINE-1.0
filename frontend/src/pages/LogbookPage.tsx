@@ -1,5 +1,6 @@
 import { CheckCircle2, Eye, Paperclip, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { toast } from "sonner";
 import { api, apiList } from "../api";
 import { useAuth } from "../auth";
 import { sanitizeRutInput } from "../rut";
@@ -117,7 +118,7 @@ type InboxRow = {
 };
 
 const STATUS_OPTIONS = [
-  { value: "pending", label: "Por realizar" },
+  { value: "pending", label: "Pendiente" },
   { value: "in_progress", label: "En ejecución" },
   { value: "done", label: "Finalizado" },
   { value: "review", label: "En revisión" },
@@ -238,6 +239,14 @@ export function LogbookPage({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     load().catch((err) => setError(err instanceof Error ? err.message : "No se pudo cargar la bitácora."));
   }, []);
+
+  useEffect(() => {
+    if (success) toast.success(success);
+  }, [success]);
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
 
   const rows = useMemo<InboxRow[]>(() => {
     const bookRows = books.map((book) => {
@@ -510,7 +519,7 @@ export function LogbookPage({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         {embedded ? (
           <p className="text-sm font-semibold text-sea">Bandeja compartida de trabajos</p>
         ) : (
@@ -521,8 +530,8 @@ export function LogbookPage({ embedded = false }: { embedded?: boolean }) {
           </div>
         )}
         {can("logbooks", "create") && (
-          <button className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-sea" onClick={() => { setCurrent(null); setFormMode("create"); }}>
-            <Plus size={16} /> Nuevo registro
+          <button className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white hover:bg-sea sm:w-auto" onClick={() => { setCurrent(null); setFormMode("create"); }}>
+            <Plus size={16} /> Nuevo trabajo
           </button>
         )}
       </div>
@@ -549,11 +558,41 @@ export function LogbookPage({ embedded = false }: { embedded?: boolean }) {
           <option value="">Estado</option>
           {STATUS_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
-        <input type="date" className="rounded-xl border border-[#d7e3ea] px-3 py-3 text-sm" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
-        <input type="date" className="rounded-xl border border-[#d7e3ea] px-3 py-3 text-sm" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+        <label className="grid gap-1 text-xs font-bold uppercase tracking-wide text-sea">
+          Desde
+          <input type="date" className="rounded-xl border border-[#d7e3ea] px-3 py-3 text-sm font-medium normal-case tracking-normal text-ink" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
+        </label>
+        <label className="grid gap-1 text-xs font-bold uppercase tracking-wide text-sea">
+          Hasta
+          <input type="date" className="rounded-xl border border-[#d7e3ea] px-3 py-3 text-sm font-medium normal-case tracking-normal text-ink" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+        </label>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-[#d7e3ea] bg-white">
+      <div className="grid gap-3 md:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-3xl border border-[#d7e3ea] bg-white p-5 text-sm text-[#5b717a]">
+            <p className="font-semibold text-navy">Sin registros para mostrar</p>
+            <p className="mt-1">No hay trabajos en la bandeja.</p>
+          </div>
+        ) : filtered.map((row) => (
+          <article key={row.key} className="rounded-3xl border border-[#d7e3ea] bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold text-navy">{row.code}</p>
+                <p className="mt-1 text-sm text-ink">{text(row.title || row.work_done)}</p>
+                <p className="mt-1 text-xs text-[#5b717a]">{text(row.worker_name)} · {text(row.pontoon_name || row.farm_name)}</p>
+              </div>
+              <span className="rounded-full bg-foam px-3 py-1 text-xs font-bold text-sea">{statusLabel(row.status)}</span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button className="rounded-full border border-[#d7e3ea] px-3 py-2 text-sm font-bold text-navy" onClick={() => setDetail(row)}>Ver trabajo</button>
+              {canComplete(row) && <button className="rounded-full bg-navy px-3 py-2 text-sm font-bold text-white" onClick={() => setCompleteRow(row)}>Registrar cumplimiento</button>}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-3xl border border-[#d7e3ea] bg-white md:block">
         <table className="min-w-full text-left text-sm">
           <thead className="bg-foam text-sea">
             <tr>
@@ -569,7 +608,7 @@ export function LogbookPage({ embedded = false }: { embedded?: boolean }) {
           </thead>
           <tbody>
             {filtered.length === 0 ? (
-              <tr><td className="px-4 py-8 text-[#5b717a]" colSpan={8}>No hay registros de bitácora.</td></tr>
+              <tr><td className="px-4 py-8 text-center text-[#5b717a]" colSpan={8}><p className="font-semibold text-navy">Sin registros para mostrar</p><p className="mt-1 text-sm">No hay trabajos en la bandeja.</p></td></tr>
             ) : filtered.map((row) => (
               <tr key={row.key} className="border-t border-[#eef3f6] hover:bg-foam">
                 <td className="whitespace-nowrap px-4 py-3 font-semibold text-navy">{row.code}</td>
@@ -598,7 +637,7 @@ export function LogbookPage({ embedded = false }: { embedded?: boolean }) {
       {formMode && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-navy/40 p-4">
           <form onSubmit={onSubmit} className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-3xl bg-white p-6">
-            <h2 className="text-xl font-bold text-navy">{formMode === "edit" ? "Editar registro" : "Nuevo registro"}</h2>
+            <h2 className="text-xl font-bold text-navy">{formMode === "edit" ? "Editar trabajo" : "Nuevo trabajo"}</h2>
             <p className="mt-1 text-sm text-[#5b717a]">{formMode === "edit" && current ? `ID ${current.code}` : "La ID se asignará automáticamente al guardar."}</p>
             <div className="mt-4 grid gap-3">
               <p className="text-sm text-[#5b717a]">Orden sugerido: pontón, trabajadores, descripción, fechas y confirmación. Un mismo trabajo queda en un solo registro aunque participen varios operarios.</p>

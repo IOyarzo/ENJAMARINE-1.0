@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { isRutField, sanitizeRutInput } from "../rut";
@@ -46,8 +47,11 @@ export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
       const saved = await api<Profile>("/api/company-profile/", { method: "PATCH", body: JSON.stringify(form) });
       setForm(saved);
       setSuccess("Configuración actualizada.");
+      toast.success("Configuración actualizada.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo guardar la configuración.");
+      const message = err instanceof Error ? err.message : "No se pudo guardar la configuración.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

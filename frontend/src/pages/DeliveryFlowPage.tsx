@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { api, apiList } from "../api";
 import { Button } from "../components/ui/button";
 
@@ -47,10 +48,14 @@ export function DeliveryFlowPage() {
           notes: String(form.get("notes") || ""),
         }),
       });
-      setSuccess(`Entrega ${created.code} despachada. Cuando el pontón confirme la recepción, el inventario se actualizará automáticamente.`);
+      const message = `Entrega ${created.code} despachada. Cuando el pontón confirme la recepción, el inventario se actualizará automáticamente.`;
+      setSuccess(message);
+      toast.success(message);
       event.currentTarget.reset();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo registrar la entrega.");
+      const message = err instanceof Error ? err.message : "No se pudo registrar la entrega.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
