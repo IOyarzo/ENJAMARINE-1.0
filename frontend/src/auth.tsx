@@ -5,7 +5,7 @@ import type { ActionKey, ModuleKey, User } from "./types";
 type AuthState = {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (rut: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   can: (module: ModuleKey, action?: ActionKey) => boolean;
 };
@@ -34,10 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
-      async login(email, password) {
+      async login(rut, password) {
         const data = await api<{ access: string; refresh: string; user: User }>("/api/auth/login/", {
           method: "POST",
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ rut, email: rut, password }),
         });
         setTokens(data.access, data.refresh);
         setUser(data.user);

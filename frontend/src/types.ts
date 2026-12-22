@@ -22,6 +22,7 @@ export type User = {
   id: number;
   code?: string;
   email: string;
+  rut?: string | null;
   personal_email?: string;
   first_name: string;
   last_name: string;

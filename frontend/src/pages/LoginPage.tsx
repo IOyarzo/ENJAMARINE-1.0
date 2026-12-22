@@ -7,7 +7,7 @@ import { Button } from "../components/ui/button";
 export function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [rut, setRut] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -19,7 +19,7 @@ export function LoginPage() {
     setSending(true);
     setError("");
     try {
-      await login(email, password);
+      await login(rut, password);
       navigate("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo iniciar sesión.");
@@ -42,10 +42,10 @@ export function LoginPage() {
         <motion.form initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }} onSubmit={onSubmit} className="w-full max-w-md rounded-3xl border border-[#d7e3ea] bg-white p-8 shadow-[0_18px_40px_rgba(8,38,61,.08)]">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Ingreso</p>
           <h2 className="mt-2 text-3xl font-bold text-navy">Portal de trabajadores</h2>
-          <p className="mt-2 text-sm text-[#5b717a]">Usa tu usuario institucional habilitado por administración.</p>
+          <p className="mt-2 text-sm text-[#5b717a]">Ingresa con tu RUT y la contraseña definida al crear la cuenta.</p>
           <label className="mt-6 grid gap-2 text-sm font-semibold text-sea">
-            Usuario institucional
-            <input className="rounded-xl border border-[#d7e3ea] bg-foam px-4 py-3 font-medium text-ink outline-none focus:border-aqua" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            RUT
+            <input className="rounded-xl border border-[#d7e3ea] bg-foam px-4 py-3 font-medium text-ink outline-none focus:border-aqua" type="text" autoComplete="username" placeholder="12.345.678-9" value={rut} onChange={(e) => setRut(e.target.value)} required />
           </label>
           <label className="mt-4 grid gap-2 text-sm font-semibold text-sea">
             Contraseña

@@ -3,7 +3,6 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, apiList, getAccess } from "../api";
 import { useAuth } from "../auth";
 import { SignaturePad } from "../components/SignaturePad";
-import { invitationMailto, invitationText, type InviteDraft } from "../inviteMail";
 
 type Employee = Record<string, unknown> & {
   id: number;
@@ -60,7 +59,7 @@ type Signature = { id: number; code: string; contract_code: string; party_label:
 type DocumentRow = { id: number; code: string; title: string; category: string; file: string; uploaded_at: string };
 type HistoryRow = { id: number; code: string; event: string; detail: string; happened_at: string; created_by?: number };
 type Payslip = { id: number; code: string; period_name: string; base_salary: string; net_pay: string };
-type Account = { id: number; code: string; email: string; personal_email?: string; role_name: string; is_active: boolean; must_set_password?: boolean; account_status?: string };
+type Account = { id: number; code: string; email: string; rut?: string | null; personal_email?: string; role_name: string; is_active: boolean; must_set_password?: boolean; account_status?: string };
 type Role = { id: number; name: string };
 type FilePayload = {
   employee: Employee;
@@ -123,7 +122,8 @@ export function EmployeeFilePage() {
   const [signTarget, setSignTarget] = useState<{ contract: Contract; party: "worker" | "company" } | null>(null);
   const [signature, setSignature] = useState("");
   const [pendingDelete, setPendingDelete] = useState<Contract | null>(null);
-  const [inviteDraft, setInviteDraft] = useState<InviteDraft | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetConfirm, setResetConfirm] = useState("");
 
   async function load() {
     try {
@@ -349,29 +349,22 @@ export function EmployeeFilePage() {
     const form = new FormData(event.currentTarget);
     setSaving(true);
     try {
-      const result = await api<{ account: Account & { activation_url?: string; invite_sent?: boolean; invite_email?: string; invite_reason?: string } }>(`/api/employees/${employee.id}/account/`, {
+      const password = String(form.get("password") || "");
+      const confirm = String(form.get("confirm") || "");
+      if (password !== confirm) {
+        throw new Error("Las contraseñas no coinciden.");
+      }
+      const result = await api<{ account: Account }>(`/api/employees/${employee.id}/account/`, {
         method: "POST",
         body: JSON.stringify({
-          personal_email: form.get("personal_email"),
+          rut: form.get("rut") || employee.rut,
+          password,
           role: form.get("role") ? Number(form.get("role")) : null,
           account_type: "standard",
         }),
       });
-      const status = result.account.account_status || (result.account.must_set_password ? "Pendiente de activación" : "Activo");
-      const destination = result.account.invite_email || result.account.personal_email || employee.email || "";
-      setInviteDraft(
-        result.account.invite_sent || !destination || !result.account.activation_url
-          ? null
-          : { to: destination, username: result.account.email, activationUrl: result.account.activation_url },
-      );
-      const fail = result.account.invite_reason === "smtp_not_configured"
-        ? `El envío automático no está activo. Puedes abrir la invitación en tu correo para ${destination}.`
-        : `Enlace: ${result.account.activation_url}`;
-      setSuccess(
-        result.account.invite_sent
-          ? `Cuenta ${result.account.code} creada. Usuario ${result.account.email}. Estado: ${status}. Invitación enviada a ${destination}.`
-          : `Cuenta ${result.account.code} creada. Usuario ${result.account.email}. Estado: ${status}. ${fail}`,
-      );
+      const status = result.account.account_status || (result.account.must_set_password ? "Pendiente de contraseña" : "Activo");
+      setSuccess(`Cuenta ${result.account.code} creada. Ingreso con RUT ${result.account.rut || employee.rut}. Estado: ${status}.`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo crear la cuenta.");
@@ -410,18 +403,6 @@ export function EmployeeFilePage() {
         </p>
       </div>
       {success && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
-      {inviteDraft && (
-        <div className="flex flex-wrap gap-2">
-          <a className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white" href={invitationMailto(inviteDraft)}>Abrir invitación en mi correo</a>
-          <button
-            type="button"
-            className="rounded-full border border-[#d7e3ea] px-4 py-2 text-sm font-bold text-navy"
-            onClick={() => navigator.clipboard.writeText(invitationText(inviteDraft)).then(() => setSuccess(`Invitación copiada para ${inviteDraft.to}.`)).catch(() => setError("No se pudo copiar la invitación."))}
-          >
-            Copiar invitación
-          </button>
-        </div>
-      )}
       {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <ol className="grid gap-2 rounded-3xl border border-[#d7e3ea] bg-white p-4 shadow-sm md:grid-cols-2 xl:grid-cols-4">
         {[
@@ -430,8 +411,8 @@ export function EmployeeFilePage() {
           { id: "contratos", label: "3. Contrato y documentos", done: data.contracts.length > 0 },
           { id: "firmas", label: "4. Firmas", done: data.signatures.some((item) => item.status === "signed") || data.contracts.some((item) => item.sign_status === "signed") },
           { id: "laboral", label: "5. Cuenta de portal", done: Boolean(data.account) },
-          { id: "laboral", label: "6. Usuario, rol y permisos", done: Boolean(data.account?.email && data.account.role_name) },
-          { id: "laboral", label: "7. Invitación de activación", done: Boolean(data.account && !data.account.must_set_password) },
+          { id: "laboral", label: "6. RUT, rol y permisos", done: Boolean(data.account?.rut && data.account.role_name) },
+          { id: "laboral", label: "7. Contraseña de acceso", done: Boolean(data.account && !data.account.must_set_password) },
         ].map((step) => (
           <li key={step.label}>
             <button className={`w-full rounded-2xl px-3 py-2 text-left text-sm font-semibold ${step.done ? "bg-emerald-50 text-emerald-800" : "bg-foam text-sea"}`} onClick={() => setParams({ tab: step.id })}>
@@ -498,59 +479,59 @@ export function EmployeeFilePage() {
               <div className="mt-3 grid gap-2 text-sm text-[#5b717a]">
                 <p>{data.account.code} · {data.account.role_name || "Sin perfil"} · {data.account.account_status || (!data.account.is_active ? "Inactivo" : data.account.must_set_password ? "Pendiente de activación" : "Activo")}</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-navy">{data.account.email}</span>
-                  <button type="button" className="rounded-full border border-[#d7e3ea] px-3 py-1 text-xs font-bold text-navy" onClick={() => navigator.clipboard.writeText(data.account!.email).then(() => setSuccess(`Usuario ${data.account!.email} copiado.`)).catch(() => setError("No se pudo copiar el usuario."))}>Copiar usuario</button>
+                  <span className="font-semibold text-navy">{data.account.rut || employee.rut || "Sin RUT"}</span>
+                  {(data.account.rut || employee.rut) && (
+                    <button type="button" className="rounded-full border border-[#d7e3ea] px-3 py-1 text-xs font-bold text-navy" onClick={() => navigator.clipboard.writeText(data.account!.rut || employee.rut || "").then(() => setSuccess(`RUT ${data.account!.rut || employee.rut} copiado.`)).catch(() => setError("No se pudo copiar el RUT."))}>Copiar RUT</button>
+                  )}
                 </div>
-                <p>Correo personal para invitaciones: {data.account.personal_email || employee.email || "No informado"}</p>
-                <p>El usuario institucional es el acceso al portal. No es una casilla de correo.</p>
+                <p>El ingreso al portal se hace con este RUT y la contraseña definida para la cuenta.</p>
                 {can("users", "edit") && (
-                  <div className="flex flex-wrap gap-2">
-                    {data.account.must_set_password && (
-                      <button type="button" className="rounded-full border border-[#d7e3ea] px-3 py-2 text-sm font-bold text-navy" onClick={async () => {
-                        try {
-                          const result = await api<{ invite_sent: boolean; activation_url: string; invite_email?: string }>(`/api/users/${data.account!.id}/invite/`, { method: "POST" });
-                          const destination = result.invite_email || data.account!.personal_email || employee.email || "";
-                          setInviteDraft(result.invite_sent || !destination ? null : { to: destination, username: data.account!.email, activationUrl: result.activation_url });
-                          setSuccess(result.invite_sent ? `Invitación reenviada a ${destination}.` : `Invitación lista para ${destination}. Ábrela en tu correo o comparte el enlace.`);
-                          await load();
-                        } catch (err) {
-                          setError(err instanceof Error ? err.message : "No se pudo reenviar la invitación.");
-                        }
-                      }}>Reenviar invitación</button>
-                    )}
-                    <button type="button" className="rounded-full border border-[#d7e3ea] px-3 py-2 text-sm font-bold text-navy" onClick={async () => {
+                  <form
+                    className="mt-2 grid gap-2 md:grid-cols-2"
+                    onSubmit={async (event) => {
+                      event.preventDefault();
+                      if (resetPassword !== resetConfirm) {
+                        setError("Las contraseñas no coinciden.");
+                        return;
+                      }
                       try {
-                        const result = await api<{ invite_sent: boolean; activation_url: string; invite_email?: string }>(`/api/users/${data.account!.id}/reset-credentials/`, { method: "POST" });
-                        const destination = result.invite_email || data.account!.personal_email || employee.email || "";
-                        setInviteDraft(result.invite_sent || !destination ? null : { to: destination, username: data.account!.email, activationUrl: result.activation_url });
-                        setSuccess(result.invite_sent ? `Credenciales restablecidas. Se conservaron roles y permisos. Invitación enviada a ${destination}.` : `Credenciales restablecidas. Invitación lista para ${destination}.`);
+                        await api(`/api/users/${data.account!.id}/reset-credentials/`, { method: "POST", body: JSON.stringify({ password: resetPassword }) });
+                        setResetPassword("");
+                        setResetConfirm("");
+                        setSuccess("Contraseña actualizada. Se conservaron roles y permisos.");
                         await load();
                       } catch (err) {
-                        setError(err instanceof Error ? err.message : "No se pudieron restablecer las credenciales.");
+                        setError(err instanceof Error ? err.message : "No se pudo restablecer la contraseña.");
                       }
-                    }}>Restablecer credenciales</button>
-                  </div>
+                    }}
+                  >
+                    <input className="rounded-xl border border-[#d7e3ea] px-3 py-2" type="password" minLength={10} required placeholder="Nueva contraseña" value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} />
+                    <input className="rounded-xl border border-[#d7e3ea] px-3 py-2" type="password" minLength={10} required placeholder="Confirmar contraseña" value={resetConfirm} onChange={(event) => setResetConfirm(event.target.value)} />
+                    <button className="rounded-full border border-[#d7e3ea] px-3 py-2 text-sm font-bold text-navy md:col-span-2">Restablecer contraseña</button>
+                  </form>
                 )}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-[#5b717a]">Este trabajador aún no tiene cuenta vinculada. El sistema generará el usuario institucional con su nombre y apellido.</p>
+              <p className="mt-2 text-sm text-[#5b717a]">Este trabajador aún no tiene cuenta vinculada. El ingreso se crea con su RUT y una contraseña.</p>
             )}
             {!data.account && can("users", "create") && (
               <form className="mt-4 grid gap-3 md:grid-cols-2" onSubmit={createAccount}>
-                <input name="personal_email" type="email" placeholder="Correo personal para la invitación" defaultValue={employee.email || ""} className="rounded-xl border border-[#d7e3ea] px-3 py-2" />
+                <input name="rut" placeholder="RUT" defaultValue={employee.rut || ""} required className="rounded-xl border border-[#d7e3ea] px-3 py-2" />
                 <select name="role" className="rounded-xl border border-[#d7e3ea] px-3 py-2">
                   <option value="">Perfil</option>
                   {roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
                 </select>
-                <p className="text-sm text-[#5b717a] md:col-span-2">El usuario se generará como nombre.apellido@enjamarine.cl. Si ya existe, se asignará una alternativa disponible. La invitación llega al correo personal, no a una casilla institucional.</p>
-                <button className="rounded-full bg-sea px-4 py-2 text-sm font-bold text-white md:col-span-2" disabled={saving}>Crear cuenta e invitación</button>
+                <input name="password" type="password" minLength={10} required placeholder="Contraseña" className="rounded-xl border border-[#d7e3ea] px-3 py-2" />
+                <input name="confirm" type="password" minLength={10} required placeholder="Confirmar contraseña" className="rounded-xl border border-[#d7e3ea] px-3 py-2" />
+                <p className="text-sm text-[#5b717a] md:col-span-2">El trabajador ingresará con este RUT y la contraseña que definas aquí.</p>
+                <button className="rounded-full bg-sea px-4 py-2 text-sm font-bold text-white md:col-span-2" disabled={saving}>Crear cuenta</button>
               </form>
             )}
             {!data.account && can("users", "edit") && (
               <form className="mt-3 grid gap-3 md:grid-cols-[1fr_auto]" onSubmit={linkAccount}>
                 <select name="user" required className="rounded-xl border border-[#d7e3ea] px-3 py-2">
                   <option value="">Vincular cuenta existente</option>
-                  {users.filter((item) => !item.email || true).map((item) => <option key={item.id} value={item.id}>{item.code} · {item.email}</option>)}
+                  {users.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.rut || "Sin RUT"}</option>)}
                 </select>
                 <button className="rounded-full border border-[#d7e3ea] px-4 py-2 text-sm font-bold text-navy" disabled={saving}>Vincular</button>
               </form>

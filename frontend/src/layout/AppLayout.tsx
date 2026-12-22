@@ -141,7 +141,7 @@ export function AppLayout() {
             {!collapsed && (
               <div className="mb-2 px-2">
                 <p className="truncate text-sm font-bold">{user?.first_name} {user?.last_name}</p>
-                <p className="truncate text-xs text-white/55">{user?.role_name || user?.account_type_label || user?.email}</p>
+                <p className="truncate text-xs text-white/55">{user?.role_name || user?.account_type_label || user?.rut || user?.email}</p>
               </div>
             )}
             <button className={`flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white/80 hover:bg-white/10 ${collapsed ? "justify-center" : ""}`} onClick={() => logout()} title="Cerrar sesión">
@@ -169,7 +169,7 @@ export function AppLayout() {
           </nav>
           <div className="ml-auto text-right">
             <p className="text-sm font-bold text-navy">{user?.first_name} {user?.last_name}</p>
-            <p className="text-xs text-[#5b717a]">{user?.email}</p>
+            <p className="text-xs text-[#5b717a]">{user?.rut || user?.email}</p>
           </div>
         </header>
         <main className="px-4 py-6 lg:px-8">

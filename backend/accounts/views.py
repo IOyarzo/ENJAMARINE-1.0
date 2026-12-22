@@ -20,6 +20,7 @@ from .mail import invite_destination, smtp_configured
 from .models import AccessLog, AccountInvite, AuditLog, Notification, Role, User
 from .modules import ACTION_CATALOG, MODULE_CATALOG
 from .permissions import HasModulePermission
+from .rut import find_user_for_login
 from .usernames import next_institutional_username
 from .serializers import (
     AccessLogSerializer,
@@ -41,21 +42,22 @@ def client_ip(request):
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def login_view(request):
-    email = str(request.data.get("email", "")).strip().lower()
+    identifier = str(request.data.get("rut") or request.data.get("email") or request.data.get("username") or "").strip()
     password = str(request.data.get("password", ""))
-    user = User.objects.filter(email=email).first()
+    user = find_user_for_login(identifier)
     ip = client_ip(request)
     agent = (request.META.get("HTTP_USER_AGENT") or "")[:255]
+    log_id = (user.rut or user.email or identifier)[:254] if user else identifier[:254]
 
     if user and user.is_locked():
-        AccessLog.objects.create(user=user, email=email, success=False, ip_address=ip, user_agent=agent, detail="cuenta bloqueada")
+        AccessLog.objects.create(user=user, email=user.email, success=False, ip_address=ip, user_agent=agent, detail="cuenta bloqueada")
         return Response({"detail": "La cuenta está bloqueada temporalmente."}, status=status.HTTP_403_FORBIDDEN)
 
     if user and user.must_set_password:
-        AccessLog.objects.create(user=user, email=email, success=False, ip_address=ip, user_agent=agent, detail="cuenta pendiente de activación")
-        return Response({"detail": "Debes activar tu cuenta desde el enlace de invitación."}, status=status.HTTP_403_FORBIDDEN)
+        AccessLog.objects.create(user=user, email=user.email, success=False, ip_address=ip, user_agent=agent, detail="cuenta pendiente de contraseña")
+        return Response({"detail": "La cuenta aún no tiene una contraseña definida. Pide a administración que la asigne."}, status=status.HTTP_403_FORBIDDEN)
 
-    auth_user = authenticate(request, username=email, password=password)
+    auth_user = authenticate(request, username=user.email, password=password) if user else None
     if not auth_user or not auth_user.is_active:
         if user:
             user.failed_logins += 1
@@ -63,13 +65,13 @@ def login_view(request):
                 user.locked_until = timezone.now() + timedelta(minutes=15)
                 user.failed_logins = 0
             user.save(update_fields=["failed_logins", "locked_until"])
-        AccessLog.objects.create(user=user, email=email, success=False, ip_address=ip, user_agent=agent, detail="credenciales inválidas")
-        return Response({"detail": "Usuario o contraseña incorrectos."}, status=status.HTTP_401_UNAUTHORIZED)
+        AccessLog.objects.create(user=user, email=user.email if user else "", success=False, ip_address=ip, user_agent=agent, detail="credenciales inválidas")
+        return Response({"detail": "RUT o contraseña incorrectos."}, status=status.HTTP_401_UNAUTHORIZED)
 
     auth_user.failed_logins = 0
     auth_user.locked_until = None
     auth_user.save(update_fields=["failed_logins", "locked_until"])
-    AccessLog.objects.create(user=auth_user, email=email, success=True, ip_address=ip, user_agent=agent, detail="inicio de sesión")
+    AccessLog.objects.create(user=auth_user, email=auth_user.email, success=True, ip_address=ip, user_agent=agent, detail=f"inicio de sesión {log_id}")
     refresh = RefreshToken.for_user(auth_user)
     return Response(
         {
@@ -192,7 +194,7 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.select_related("role", "employee").all()
     permission_classes = [IsAuthenticated, HasModulePermission]
     module = "users"
-    search_fields = ("email", "personal_email", "first_name", "last_name")
+    search_fields = ("rut", "email", "personal_email", "first_name", "last_name")
 
     def get_serializer_class(self):
         if self.action in {"create", "update", "partial_update"}:
@@ -213,22 +215,8 @@ class UserViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = serializer.save()
-        write_audit(self.request.user, "users", "create", f"Usuario creado: {user.code} {user.email} ({user.get_account_type_display()})", user)
-        write_audit(self.request.user, "users", "permissions", f"Permisos asignados a {user.email}: {_permission_summary(user)}", user)
-        if getattr(user, "_send_invite", True):
-            sent, url, destination, reason = issue_invite(user)
-            user._invite_sent = sent
-            user._activation_url = url
-            user._invite_email = destination
-            user._invite_reason = reason
-            write_audit(
-                self.request.user,
-                "users",
-                "invite",
-                f"Invitación {'enviada' if sent else 'generada'} para {user.email}"
-                + (f" al correo personal {destination}" if destination else ""),
-                user,
-            )
+        write_audit(self.request.user, "users", "create", f"Usuario creado: {user.code} {user.rut or user.email} ({user.get_account_type_display()})", user)
+        write_audit(self.request.user, "users", "permissions", f"Permisos asignados a {user.rut or user.email}: {_permission_summary(user)}", user)
 
     def perform_update(self, serializer):
         instance = serializer.instance
@@ -343,23 +331,27 @@ class UserViewSet(viewsets.ModelViewSet):
         user = self.get_object()
         if user.id == request.user.id:
             return Response({"detail": "No puedes restablecer tus propias credenciales desde esta pantalla."}, status=status.HTTP_400_BAD_REQUEST)
-        sent, url, destination, reason = issue_invite(user)
+        password = str(request.data.get("password", ""))
+        if len(password) < 10:
+            return Response({"detail": "La contraseña debe tener al menos 10 caracteres."}, status=status.HTTP_400_BAD_REQUEST)
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError as DjangoValidationError
+
+        try:
+            validate_password(password, user)
+        except DjangoValidationError as exc:
+            return Response({"detail": " ".join(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(password)
+        user.must_set_password = False
+        user.save(update_fields=["password", "must_set_password"])
         write_audit(
             request.user,
             "users",
             "reset",
-            f"Credenciales restablecidas para {user.email}. Se conservan roles y permisos.",
+            f"Credenciales restablecidas para {user.rut or user.email}. Se conservan roles y permisos.",
             user,
         )
-        return Response(
-            {
-                "invite_sent": sent,
-                "activation_url": url,
-                "invite_email": destination,
-                "invite_reason": reason,
-                "user": UserSerializer(user).data,
-            }
-        )
+        return Response({"user": UserSerializer(user).data})
 
 
 @api_view(["GET"])

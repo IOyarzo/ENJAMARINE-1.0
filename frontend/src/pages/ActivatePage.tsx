@@ -49,7 +49,7 @@ export function ActivatePage() {
       <form onSubmit={onSubmit} className="w-full max-w-md rounded-3xl border border-[#d7e3ea] bg-white p-8 shadow-[0_18px_40px_rgba(8,38,61,.08)]">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Activación</p>
         <h1 className="mt-2 text-3xl font-bold text-navy">Activa tu cuenta</h1>
-        <p className="mt-2 text-sm text-[#5b717a]">{email ? `Tu usuario institucional es ${email}. Define tu contraseña personal para usar el portal.` : "Valida el enlace de invitación para continuar."}</p>
+        <p className="mt-2 text-sm text-[#5b717a]">{email ? `Define tu contraseña personal para usar el portal.` : "Valida el enlace de invitación para continuar."}</p>
         {ready && (
           <>
             <label className="mt-6 grid gap-2 text-sm font-semibold text-sea">

@@ -65,6 +65,7 @@ class User(AbstractUser):
 
     code = models.CharField(max_length=24, unique=True, null=True, blank=True)
     email = models.EmailField(unique=True)
+    rut = models.CharField(max_length=16, unique=True, null=True, blank=True)
     personal_email = models.EmailField(blank=True)
     account_type = models.CharField(max_length=20, choices=AccountType.choices, default=AccountType.STANDARD)
     permissions = models.JSONField(null=True, blank=True)
@@ -84,6 +85,9 @@ class User(AbstractUser):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
     objects = UserManager()
+
+    class Meta:
+        ordering = ["code", "id"]
 
     def is_locked(self):
         return bool(self.locked_until and self.locked_until > timezone.now())
@@ -120,6 +124,13 @@ class User(AbstractUser):
         return ids or None
 
     def save(self, *args, **kwargs):
+        if self.rut == "":
+            self.rut = None
+        elif self.rut:
+            from .rut import format_rut, rut_is_valid
+
+            if rut_is_valid(self.rut):
+                self.rut = format_rut(self.rut)
         super().save(*args, **kwargs)
         if not self.code:
             from .coding import assign_code

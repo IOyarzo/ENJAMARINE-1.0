@@ -869,20 +869,20 @@ export const MODULES: ModuleConfig[] = [
     label: "Usuarios",
     endpoint: "/api/users/",
     empty: "No hay usuarios habilitados.",
-    searchKeys: ["code", "email", "personal_email", "first_name", "last_name", "role_name", "employee_name"],
+    searchKeys: ["code", "rut", "email", "personal_email", "first_name", "last_name", "role_name", "employee_name"],
     filters: [{ key: "is_active", label: "Estado", options: [
       { value: "true", label: "Activo" },
       { value: "false", label: "Inactivo" },
     ] }],
     columns: [
       { key: "code", label: "ID" },
-      { key: "email", label: "Usuario institucional" },
+      { key: "rut", label: "RUT" },
       { key: "role_name", label: "Perfil" },
       { key: "employee_name", label: "Trabajador" },
       { key: "is_active", label: "Activo" },
     ],
     fields: [
-      { name: "email", label: "Correo", type: "email" },
+      { name: "rut", label: "RUT" },
       { name: "first_name", label: "Nombres" },
       { name: "last_name", label: "Apellidos" },
       { name: "role", label: "Perfil", type: "lookup", lookup: { endpoint: "/api/roles/", labelKeys: ["name"] } },

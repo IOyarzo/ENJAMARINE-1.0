@@ -4,13 +4,14 @@ import { api, apiList } from "../api";
 import { ACCESS_MODULES, ACTION_OPTIONS, fullPermissions } from "../access";
 import { useAuth } from "../auth";
 import { Badge } from "../components/ui/badge";
-import { invitationMailto, invitationText, type InviteDraft } from "../inviteMail";
 import type { AccountType, ActionKey, Permissions, User } from "../types";
 
 type Role = { id: number; code: string; name: string; is_admin: boolean; permissions: Permissions };
-type Employee = { id: number; code: string; full_name: string; first_name: string; last_name: string; email: string };
+type Employee = { id: number; code: string; full_name: string; first_name: string; last_name: string; email: string; rut: string | null };
 type FormState = {
-  email: string;
+  rut: string;
+  password: string;
+  confirm: string;
   personal_email: string;
   first_name: string;
   last_name: string;
@@ -23,7 +24,9 @@ type FormState = {
 };
 
 const EMPTY_FORM: FormState = {
-  email: "",
+  rut: "",
+  password: "",
+  confirm: "",
   personal_email: "",
   first_name: "",
   last_name: "",
@@ -44,17 +47,11 @@ function clonePermissions(source?: Permissions | null): Permissions {
 }
 
 function accountStatus(row: User) {
-  return row.account_status || (!row.is_active ? "Inactivo" : row.must_set_password ? "Pendiente de activación" : "Activo");
+  return row.account_status || (!row.is_active ? "Inactivo" : row.must_set_password ? "Pendiente de contraseña" : "Activo");
 }
 
-function inviteFailureMessage(reason: string | undefined, destination: string, activationUrl?: string) {
-  if (reason === "smtp_not_configured") {
-    return `La invitación para ${destination || "el correo personal"} quedó lista. Ábrela en tu correo o comparte este enlace de activación: ${activationUrl || ""}`;
-  }
-  if (reason === "missing_destination") {
-    return `No hay correo personal para enviar la invitación. Comparte este enlace de activación: ${activationUrl || ""}`;
-  }
-  return `No se pudo enviar el correo a ${destination || "el correo personal"}. Comparte este enlace de activación: ${activationUrl || ""}`;
+function loginLabel(row: User) {
+  return row.rut || "Sin RUT";
 }
 
 export function UsersPage({ embedded = false }: { embedded?: boolean }) {
@@ -70,9 +67,10 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<User | null>(null);
+  const [pendingReset, setPendingReset] = useState<User | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetConfirm, setResetConfirm] = useState("");
   const [copied, setCopied] = useState("");
-  const [smtpConfigured, setSmtpConfigured] = useState(true);
-  const [inviteDraft, setInviteDraft] = useState<InviteDraft | null>(null);
 
   async function load() {
     try {
@@ -86,12 +84,6 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
         setEmployees(await apiList<Employee>("/api/employees/"));
       } catch {
         setEmployees([]);
-      }
-      try {
-        const mail = await api<{ smtp_configured: boolean }>("/api/mail-status/");
-        setSmtpConfigured(mail.smtp_configured);
-      } catch {
-        setSmtpConfigured(false);
       }
       setError("");
     } catch (err) {
@@ -107,36 +99,12 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
     const text = query.trim().toLowerCase();
     return rows.filter((row) => {
       if (!text) return true;
-      return [row.code, row.email, row.personal_email, row.first_name, row.last_name, row.account_type_label, row.role_name, row.employee_name, accountStatus(row)]
+      return [row.code, row.rut, row.email, row.personal_email, row.first_name, row.last_name, row.account_type_label, row.role_name, row.employee_name, accountStatus(row)]
         .join(" ")
         .toLowerCase()
         .includes(text);
     });
   }, [rows, query]);
-
-  async function previewUsername(employeeId: string, firstName: string, lastName: string) {
-    if (!employeeId && !firstName.trim()) {
-      setForm((currentForm) => ({ ...currentForm, email: "" }));
-      return;
-    }
-    const params = new URLSearchParams();
-    if (firstName.trim() || lastName.trim()) {
-      params.set("first_name", firstName);
-      params.set("last_name", lastName);
-    } else if (employeeId) {
-      params.set("employee", employeeId);
-    }
-    try {
-      const preview = await api<{ username: string; personal_email?: string }>(`/api/users/institutional-username/?${params.toString()}`);
-      setForm((currentForm) => ({
-        ...currentForm,
-        email: preview.username,
-        personal_email: currentForm.personal_email || preview.personal_email || currentForm.personal_email,
-      }));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo generar el usuario institucional.");
-    }
-  }
 
   function openCreate() {
     setCurrent(null);
@@ -149,7 +117,9 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
     const adminFull = row.account_type === "admin" && (row.custom_permissions == null);
     setCurrent(row);
     setForm({
-      email: row.email,
+      rut: row.rut || "",
+      password: "",
+      confirm: "",
       personal_email: row.personal_email || "",
       first_name: row.first_name,
       last_name: row.last_name,
@@ -196,11 +166,8 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
       first_name: employee?.first_name || currentForm.first_name,
       last_name: employee?.last_name || currentForm.last_name,
       personal_email: employee?.email || currentForm.personal_email,
-      email: employeeId ? currentForm.email : "",
+      rut: employee?.rut || (employeeId ? "" : currentForm.rut),
     }));
-    if (formMode === "create" && employeeId) {
-      previewUsername(employeeId, employee?.first_name || "", employee?.last_name || "");
-    }
   }
 
   function toggleModule(module: string, enabled: boolean) {
@@ -234,9 +201,9 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
     try {
       await navigator.clipboard.writeText(username);
       setCopied(username);
-      setSuccess(`Usuario ${username} copiado.`);
+      setSuccess(`RUT ${username} copiado.`);
     } catch {
-      setError("No se pudo copiar el usuario.");
+      setError("No se pudo copiar el RUT.");
     }
   }
 
@@ -245,8 +212,16 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
     setSaving(true);
     setError("");
     try {
+      if (formMode === "create") {
+        if (form.password !== form.confirm) {
+          throw new Error("Las contraseñas no coinciden.");
+        }
+        if (form.password.length < 10) {
+          throw new Error("La contraseña debe tener al menos 10 caracteres.");
+        }
+      }
       const payload = {
-        email: form.employee && formMode === "create" ? undefined : form.email,
+        rut: form.rut,
         personal_email: form.personal_email,
         first_name: form.first_name,
         last_name: form.last_name,
@@ -256,27 +231,18 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
         is_active: form.is_active,
         full_access: form.account_type === "admin" && form.full_access,
         permissions: form.account_type === "admin" && form.full_access ? null : form.permissions,
-        send_invite: formMode === "create",
+        send_invite: false,
+        ...(formMode === "create" ? { password: form.password } : {}),
       };
       if (formMode === "create") {
-        const created = await api<User & { invite_sent?: boolean; activation_url?: string; invite_email?: string; invite_reason?: string }>("/api/users/", {
+        const created = await api<User>("/api/users/", {
           method: "POST",
           body: JSON.stringify(payload),
         });
-        const destination = created.invite_email || created.personal_email || "";
-        setInviteDraft(
-          created.invite_sent || !destination || !created.activation_url
-            ? null
-            : { to: destination, username: created.email, activationUrl: created.activation_url },
-        );
-        setSuccess(
-          created.invite_sent
-            ? `Cuenta ${created.code} creada. Usuario ${created.email}. Estado: ${accountStatus(created)}. Invitación enviada a ${destination}.`
-            : `Cuenta ${created.code} creada. Usuario ${created.email}. Estado: ${accountStatus(created)}. ${inviteFailureMessage(created.invite_reason, destination, created.activation_url)}`,
-        );
+        setSuccess(`Cuenta ${created.code} creada. Ingreso con RUT ${created.rut || form.rut}. Estado: ${accountStatus(created)}.`);
       } else if (current) {
         await api(`/api/users/${current.id}/`, { method: "PATCH", body: JSON.stringify(payload) });
-        setSuccess(`Permisos actualizados para ${form.email}.`);
+        setSuccess(`Permisos actualizados para ${form.rut || current.rut || current.code}.`);
       }
       setFormMode(null);
       await load();
@@ -287,36 +253,22 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
     }
   }
 
-  async function resendInvite(row: User) {
-    try {
-      const result = await api<{ invite_sent: boolean; activation_url: string; invite_email?: string; invite_reason?: string }>(`/api/users/${row.id}/invite/`, { method: "POST" });
-      const destination = result.invite_email || row.personal_email || "";
-      setInviteDraft(
-        result.invite_sent || !destination
-          ? null
-          : { to: destination, username: row.email, activationUrl: result.activation_url },
-      );
-      setSuccess(result.invite_sent ? `Invitación reenviada a ${destination || row.email}.` : inviteFailureMessage(result.invite_reason, destination, result.activation_url));
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo reenviar la invitación.");
+  async function resetCredentials(event: FormEvent) {
+    event.preventDefault();
+    if (!pendingReset) return;
+    if (resetPassword !== resetConfirm) {
+      setError("Las contraseñas no coinciden.");
+      return;
     }
-  }
-
-  async function resetCredentials(row: User) {
     try {
-      const result = await api<{ invite_sent: boolean; activation_url: string; invite_email?: string; invite_reason?: string; user: User }>(`/api/users/${row.id}/reset-credentials/`, { method: "POST" });
-      const destination = result.invite_email || row.personal_email || "";
-      setInviteDraft(
-        result.invite_sent || !destination
-          ? null
-          : { to: destination, username: row.email, activationUrl: result.activation_url },
-      );
-      setSuccess(
-        result.invite_sent
-          ? `Credenciales restablecidas para ${row.email}. Se conservaron roles y permisos. Invitación enviada a ${destination}.`
-          : `Credenciales restablecidas para ${row.email}. Se conservaron roles y permisos. ${inviteFailureMessage(result.invite_reason, destination, result.activation_url)}`,
-      );
+      await api(`/api/users/${pendingReset.id}/reset-credentials/`, {
+        method: "POST",
+        body: JSON.stringify({ password: resetPassword }),
+      });
+      setSuccess(`Contraseña actualizada para ${loginLabel(pendingReset)}. Se conservaron roles y permisos.`);
+      setPendingReset(null);
+      setResetPassword("");
+      setResetConfirm("");
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudieron restablecer las credenciales.");
@@ -342,34 +294,17 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
       </div>
 
       <p className="max-w-3xl text-sm text-[#5b717a]">
-        El usuario institucional es el nombre de ingreso al portal. No crea una casilla de correo. La invitación se envía al correo personal del trabajador.
+        El ingreso al portal se hace con el RUT y la contraseña definida al crear la cuenta.
       </p>
-      {!smtpConfigured && (
-        <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          El envío automático de invitaciones no está activo. Puedes abrir la invitación en tu propio correo y enviarla al trabajador, o compartir el enlace de activación.
-        </p>
-      )}
 
       <div className="rounded-3xl border border-[#d7e3ea] bg-white p-4 shadow-sm">
         <label className="relative block max-w-xl">
           <Search size={16} className="absolute left-3 top-3.5 text-[#5b717a]" />
-          <input className="w-full rounded-xl border border-[#d7e3ea] bg-white py-3 pl-9 pr-4 outline-none focus:border-aqua" placeholder="Buscar por ID, usuario, correo personal o nombre" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input className="w-full rounded-xl border border-[#d7e3ea] bg-white py-3 pl-9 pr-4 outline-none focus:border-aqua" placeholder="Buscar por ID, RUT o nombre" value={query} onChange={(event) => setQuery(event.target.value)} />
         </label>
       </div>
 
       {success && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
-      {inviteDraft && (
-        <div className="flex flex-wrap gap-2">
-          <a className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white" href={invitationMailto(inviteDraft)}>Abrir invitación en mi correo</a>
-          <button
-            type="button"
-            className="rounded-full border border-[#d7e3ea] px-4 py-2 text-sm font-bold text-navy"
-            onClick={() => navigator.clipboard.writeText(invitationText(inviteDraft)).then(() => setSuccess(`Invitación copiada para ${inviteDraft.to}.`)).catch(() => setError("No se pudo copiar la invitación."))}
-          >
-            Copiar invitación
-          </button>
-        </div>
-      )}
       {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       <div className="overflow-x-auto rounded-3xl border border-[#d7e3ea] bg-white">
@@ -377,8 +312,7 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
           <thead className="bg-foam text-sea">
             <tr>
               <th className="px-4 py-3">ID</th>
-              <th className="px-4 py-3">Usuario institucional</th>
-              <th className="px-4 py-3">Correo personal</th>
+              <th className="px-4 py-3">RUT</th>
               <th className="px-4 py-3">Tipo</th>
               <th className="px-4 py-3">Trabajador</th>
               <th className="px-4 py-3">Estado</th>
@@ -387,20 +321,21 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
           </thead>
           <tbody>
             {filtered.length === 0 ? (
-              <tr><td className="px-4 py-8 text-[#5b717a]" colSpan={7}>No hay usuarios habilitados.</td></tr>
+              <tr><td className="px-4 py-8 text-[#5b717a]" colSpan={6}>No hay usuarios habilitados.</td></tr>
             ) : filtered.map((row) => (
               <tr key={row.id} className="border-t border-[#eef3f6] hover:bg-foam">
                 <td className="px-4 py-3 font-semibold text-navy">{row.code}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <span>{row.email}</span>
-                    <button className="rounded-full p-1.5 text-sea hover:bg-foam" title="Copiar usuario" onClick={() => copyUsername(row.email)}>
-                      <Copy size={14} />
-                    </button>
-                    {copied === row.email && <span className="text-xs text-emerald-700">Copiado</span>}
+                    <span>{loginLabel(row)}</span>
+                    {row.rut && (
+                      <button className="rounded-full p-1.5 text-sea hover:bg-foam" title="Copiar RUT" onClick={() => copyUsername(row.rut || "")}>
+                        <Copy size={14} />
+                      </button>
+                    )}
+                    {copied === row.rut && <span className="text-xs text-emerald-700">Copiado</span>}
                   </div>
                 </td>
-                <td className="px-4 py-3">{row.personal_email || "—"}</td>
                 <td className="px-4 py-3">{row.account_type_label || row.role_name}</td>
                 <td className="px-4 py-3">{row.employee_name || "—"}</td>
                 <td className="px-4 py-3">
@@ -411,14 +346,8 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
                     {can("users", "edit") && (
                       <button className="rounded-full p-2 text-sea hover:bg-foam" title="Editar permisos" onClick={() => openEdit(row)}><Pencil size={16} /></button>
                     )}
-                    {can("users", "edit") && row.must_set_password && (
-                      <button className="rounded-full px-3 py-1 text-xs font-bold text-sea hover:bg-foam" onClick={() => resendInvite(row)}>Reenviar invitación</button>
-                    )}
-                    {can("users", "edit") && row.must_set_password && row.personal_email && (
-                      <button className="rounded-full px-3 py-1 text-xs font-bold text-sea hover:bg-foam" onClick={() => resendInvite(row)}>Enviar desde mi correo</button>
-                    )}
                     {can("users", "edit") && (
-                      <button className="rounded-full px-3 py-1 text-xs font-bold text-sea hover:bg-foam" onClick={() => resetCredentials(row)}>Restablecer credenciales</button>
+                      <button className="rounded-full px-3 py-1 text-xs font-bold text-sea hover:bg-foam" onClick={() => { setPendingReset(row); setResetPassword(""); setResetConfirm(""); }}>Restablecer contraseña</button>
                     )}
                     {can("users", "delete") && (
                       <button className="rounded-full p-2 text-red-700 hover:bg-red-50" title="Desactivar" onClick={() => setPendingDelete(row)}><Trash2 size={16} /></button>
@@ -439,7 +368,7 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
               <label className="grid gap-2 text-sm font-semibold text-sea">Trabajador
                 <select className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" value={form.employee} onChange={(event) => applyEmployee(event.target.value)}>
                   <option value="">Sin trabajador asociado</option>
-                  {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.code} · {employee.full_name}</option>)}
+                  {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.code} · {employee.full_name}{employee.rut ? ` · ${employee.rut}` : ""}</option>)}
                 </select>
               </label>
               <label className="grid gap-2 text-sm font-semibold text-sea">Tipo de usuario
@@ -449,45 +378,36 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
                 </select>
               </label>
               <label className="grid gap-2 text-sm font-semibold text-sea">Nombres
-                <input
-                  className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink"
-                  value={form.first_name}
-                  onChange={(event) => {
-                    const first_name = event.target.value;
-                    setForm({ ...form, first_name });
-                    if (formMode === "create" && form.employee) previewUsername(form.employee, first_name, form.last_name);
-                  }}
-                />
+                <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" value={form.first_name} onChange={(event) => setForm({ ...form, first_name: event.target.value })} />
               </label>
               <label className="grid gap-2 text-sm font-semibold text-sea">Apellidos
-                <input
-                  className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink"
-                  value={form.last_name}
-                  onChange={(event) => {
-                    const last_name = event.target.value;
-                    setForm({ ...form, last_name });
-                    if (formMode === "create" && form.employee) previewUsername(form.employee, form.first_name, last_name);
-                  }}
-                />
+                <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" value={form.last_name} onChange={(event) => setForm({ ...form, last_name: event.target.value })} />
               </label>
-              {form.employee || formMode === "edit" ? (
-                <label className="grid gap-2 text-sm font-semibold text-sea">Usuario institucional
-                  <div className="flex gap-2">
-                    <input className="w-full rounded-xl border border-[#d7e3ea] bg-foam px-3 py-2.5 font-medium text-ink" value={form.email} readOnly />
-                    {form.email && (
-                      <button type="button" className="rounded-full border border-[#d7e3ea] px-3 text-sm font-bold text-navy" onClick={() => copyUsername(form.email)}>Copiar</button>
-                    )}
-                  </div>
-                  <span className="font-medium text-[#5b717a]">Se genera con el nombre y apellido. No es una casilla de correo.</span>
-                </label>
-              ) : (
-                <label className="grid gap-2 text-sm font-semibold text-sea">Correo de acceso
-                  <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-                </label>
+              <label className="grid gap-2 text-sm font-semibold text-sea">RUT de acceso
+                <div className="flex gap-2">
+                  <input
+                    className="w-full rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink"
+                    value={form.rut}
+                    required={formMode === "create"}
+                    placeholder="12.345.678-9"
+                    onChange={(event) => setForm({ ...form, rut: event.target.value })}
+                  />
+                  {form.rut && (
+                    <button type="button" className="rounded-full border border-[#d7e3ea] px-3 text-sm font-bold text-navy" onClick={() => copyUsername(form.rut)}>Copiar</button>
+                  )}
+                </div>
+                <span className="font-medium text-[#5b717a]">Este RUT es el usuario para ingresar al portal.</span>
+              </label>
+              {formMode === "create" && (
+                <>
+                  <label className="grid gap-2 text-sm font-semibold text-sea">Contraseña
+                    <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" type="password" minLength={10} required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+                  </label>
+                  <label className="grid gap-2 text-sm font-semibold text-sea">Confirmar contraseña
+                    <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" type="password" minLength={10} required value={form.confirm} onChange={(event) => setForm({ ...form, confirm: event.target.value })} />
+                  </label>
+                </>
               )}
-              <label className="grid gap-2 text-sm font-semibold text-sea">Correo personal para la invitación
-                <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" type="email" value={form.personal_email} onChange={(event) => setForm({ ...form, personal_email: event.target.value })} />
-              </label>
               <label className="grid gap-2 text-sm font-semibold text-sea">Plantilla de rol
                 <select className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" value={form.role} onChange={(event) => applyRole(event.target.value)}>
                   <option value="">Sin plantilla</option>
@@ -554,7 +474,26 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
 
             <div className="mt-6 flex justify-end gap-2">
               <button type="button" className="rounded-full border border-[#d7e3ea] px-4 py-2 text-sm font-bold text-navy" onClick={() => setFormMode(null)}>Cancelar</button>
-              <button className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white" disabled={saving}>{saving ? "Guardando…" : formMode === "create" ? "Crear e invitar" : "Guardar permisos"}</button>
+              <button className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white" disabled={saving}>{saving ? "Guardando…" : formMode === "create" ? "Crear cuenta" : "Guardar permisos"}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {pendingReset && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-navy/40 p-4">
+          <form onSubmit={resetCredentials} className="w-full max-w-md rounded-3xl bg-white p-6">
+            <h2 className="text-xl font-bold text-navy">Restablecer contraseña</h2>
+            <p className="mt-2 text-sm text-[#5b717a]">Define una nueva contraseña para {loginLabel(pendingReset)}. El RUT de ingreso se mantiene.</p>
+            <label className="mt-4 grid gap-2 text-sm font-semibold text-sea">Nueva contraseña
+              <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" type="password" minLength={10} required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} />
+            </label>
+            <label className="mt-3 grid gap-2 text-sm font-semibold text-sea">Confirmar contraseña
+              <input className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink" type="password" minLength={10} required value={resetConfirm} onChange={(event) => setResetConfirm(event.target.value)} />
+            </label>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" className="rounded-full border border-[#d7e3ea] px-4 py-2 text-sm font-bold" onClick={() => setPendingReset(null)}>Cancelar</button>
+              <button className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white">Guardar contraseña</button>
             </div>
           </form>
         </div>
@@ -564,7 +503,7 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
         <div className="fixed inset-0 z-40 grid place-items-center bg-navy/40 p-4">
           <div className="w-full max-w-md rounded-3xl bg-white p-6">
             <h2 className="text-xl font-bold text-navy">Desactivar cuenta</h2>
-            <p className="mt-2 text-sm text-[#5b717a]">Se desactivará {pendingDelete.email}. El registro y la auditoría se conservan.</p>
+            <p className="mt-2 text-sm text-[#5b717a]">Se desactivará {loginLabel(pendingDelete)}. El registro y la auditoría se conservan.</p>
             <div className="mt-5 flex justify-end gap-2">
               <button className="rounded-full border border-[#d7e3ea] px-4 py-2 text-sm font-bold" onClick={() => setPendingDelete(null)}>Cancelar</button>
               <button
@@ -572,7 +511,7 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
                 onClick={async () => {
                   try {
                     await api(`/api/users/${pendingDelete.id}/`, { method: "DELETE" });
-                    setSuccess(`Cuenta ${pendingDelete.email} desactivada.`);
+                    setSuccess(`Cuenta ${loginLabel(pendingDelete)} desactivada.`);
                     setPendingDelete(null);
                     await load();
                   } catch (err) {

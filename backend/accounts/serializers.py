@@ -1,8 +1,11 @@
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+
+from workforce.models import Employee
 
 from .models import AccessLog, AuditLog, Notification, PermissionGrant, Role, User
 from .modules import all_permissions, sanitize_permissions
-from .usernames import next_institutional_username
+from .rut import account_email_for_rut, compact_rut, format_rut, rut_is_valid
 
 
 class RoleSerializer(serializers.ModelSerializer):
@@ -26,6 +29,7 @@ class UserSerializer(serializers.ModelSerializer):
             "id",
             "code",
             "email",
+            "rut",
             "personal_email",
             "first_name",
             "last_name",
@@ -59,15 +63,16 @@ class UserSerializer(serializers.ModelSerializer):
         if not obj.is_active:
             return "Inactivo"
         if obj.must_set_password:
-            return "Pendiente de activación"
+            return "Pendiente de contraseña"
         return "Activo"
 
 
 class UserWriteSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=False, min_length=10)
     permissions = serializers.JSONField(required=False, allow_null=True)
-    send_invite = serializers.BooleanField(write_only=True, required=False, default=True)
+    send_invite = serializers.BooleanField(write_only=True, required=False, default=False)
     full_access = serializers.BooleanField(write_only=True, required=False)
+    rut = serializers.CharField(required=False, allow_blank=True, allow_null=True)
 
     class Meta:
         model = User
@@ -75,6 +80,7 @@ class UserWriteSerializer(serializers.ModelSerializer):
             "id",
             "code",
             "email",
+            "rut",
             "personal_email",
             "first_name",
             "last_name",
@@ -99,33 +105,67 @@ class UserWriteSerializer(serializers.ModelSerializer):
     def validate_personal_email(self, value):
         return str(value or "").strip().lower()
 
+    def validate_password(self, value):
+        if value:
+            validate_password(value)
+        return value
+
+    def _clean_rut(self, value):
+        raw = str(value or "").strip()
+        if not raw:
+            return ""
+        if not rut_is_valid(raw):
+            raise serializers.ValidationError({"rut": "Ingresa un RUT válido."})
+        return format_rut(raw)
+
+    def _rut_taken(self, rut, exclude_user=None, exclude_employee=None):
+        compact = compact_rut(rut)
+        users = User.objects.exclude(rut__isnull=True).exclude(rut="")
+        if exclude_user:
+            users = users.exclude(pk=exclude_user.pk)
+        if any(compact_rut(item.rut) == compact for item in users):
+            return True
+        employees = Employee.objects.exclude(rut__isnull=True).exclude(rut="")
+        if exclude_employee:
+            employees = employees.exclude(pk=exclude_employee.pk)
+        return any(compact_rut(item.rut) == compact for item in employees)
+
     def validate(self, attrs):
         employee = attrs.get("employee", getattr(self.instance, "employee", None) if self.instance else None)
-        if self.instance is None and employee:
-            if getattr(employee, "account", None):
+        incoming_rut = attrs.get("rut", serializers.empty)
+        if self.instance is None:
+            if employee and getattr(employee, "account", None):
                 raise serializers.ValidationError({"employee": "Este trabajador ya tiene una cuenta vinculada."})
-            first_name = str(attrs.get("first_name") or employee.first_name or "").strip()
-            last_name = str(attrs.get("last_name") or employee.last_name or "").strip()
-            if not first_name:
-                raise serializers.ValidationError({"first_name": "El trabajador necesita un nombre para generar el usuario institucional."})
-            try:
-                attrs["email"] = next_institutional_username(first_name, last_name)
-            except ValueError as exc:
-                raise serializers.ValidationError({"email": str(exc)}) from exc
-            attrs["first_name"] = first_name
-            attrs["last_name"] = last_name
-            personal = str(attrs.get("personal_email") or employee.email or "").strip().lower()
-            attrs["personal_email"] = personal
-        elif self.instance is None:
-            email = str(attrs.get("email") or "").strip().lower()
-            if not email:
-                raise serializers.ValidationError({"email": "Indica el correo de acceso de la cuenta."})
-            attrs["email"] = email
-            attrs["personal_email"] = str(attrs.get("personal_email") or "").strip().lower()
+            employee_rut = format_rut(employee.rut) if employee and employee.rut else ""
+            form_rut = self._clean_rut(incoming_rut) if incoming_rut is not serializers.empty else ""
+            if employee_rut and form_rut and compact_rut(employee_rut) != compact_rut(form_rut):
+                raise serializers.ValidationError({"rut": "El RUT debe coincidir con el de la ficha del trabajador."})
+            rut = employee_rut or form_rut
+            if not rut:
+                raise serializers.ValidationError({"rut": "Indica el RUT de acceso de la cuenta."})
+            if self._rut_taken(rut, exclude_employee=employee):
+                raise serializers.ValidationError({"rut": "Ya existe una cuenta o ficha con ese RUT."})
+            password = str(attrs.get("password") or "")
+            if len(password) < 10:
+                raise serializers.ValidationError({"password": "La contraseña debe tener al menos 10 caracteres."})
+            attrs["rut"] = rut
+            attrs["email"] = account_email_for_rut(rut)
+            if employee:
+                attrs["first_name"] = str(attrs.get("first_name") or employee.first_name or "").strip()
+                attrs["last_name"] = str(attrs.get("last_name") or employee.last_name or "").strip()
+                attrs["personal_email"] = str(attrs.get("personal_email") or employee.email or "").strip().lower()
+            else:
+                attrs["personal_email"] = str(attrs.get("personal_email") or "").strip().lower()
+            attrs["send_invite"] = False
+        elif incoming_rut is not serializers.empty:
+            rut = self._clean_rut(incoming_rut)
+            if rut and self._rut_taken(rut, exclude_user=self.instance, exclude_employee=employee):
+                raise serializers.ValidationError({"rut": "Ya existe una cuenta o ficha con ese RUT."})
+            attrs["rut"] = rut or None
         return attrs
 
     def _apply_access(self, validated_data, instance=None):
-        send_invite = validated_data.pop("send_invite", True)
+        send_invite = validated_data.pop("send_invite", False)
         full_access = validated_data.pop("full_access", None)
         account_type = validated_data.get("account_type", getattr(instance, "account_type", User.AccountType.STANDARD))
         role = validated_data.get("role", getattr(instance, "role", None))
@@ -167,16 +207,13 @@ class UserWriteSerializer(serializers.ModelSerializer):
         send_invite = self._apply_access(validated_data)
         user = User(**validated_data)
         user.username = user.email
-        if password and not send_invite:
-            user.set_password(password)
-            user.must_set_password = False
-        else:
-            from .invites import generate_temporary_password
-
-            user.set_password(generate_temporary_password())
-            user.must_set_password = True
+        user.set_password(password)
+        user.must_set_password = False
         user.save()
-        user._send_invite = send_invite
+        if user.employee_id and user.rut and not user.employee.rut:
+            user.employee.rut = user.rut
+            user.employee.save(update_fields=["rut"])
+        user._send_invite = False
         return user
 
     def update(self, instance, validated_data):
@@ -190,6 +227,10 @@ class UserWriteSerializer(serializers.ModelSerializer):
             instance.set_password(password)
             instance.must_set_password = False
         instance.save()
+        if instance.employee_id and instance.rut and instance.employee.rut != instance.rut:
+            if not instance.employee.rut:
+                instance.employee.rut = instance.rut
+                instance.employee.save(update_fields=["rut"])
         return instance
 
     def to_representation(self, instance):

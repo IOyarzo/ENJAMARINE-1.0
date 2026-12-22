@@ -11,7 +11,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.audit import write_audit
-from accounts.invites import issue_invite
 from accounts.models import User
 from accounts.permissions import HasModulePermission
 from accounts.serializers import UserSerializer, UserWriteSerializer
@@ -205,6 +204,9 @@ class EmployeeViewSet(AuditMixin, viewsets.ModelViewSet):
             if not account.personal_email and employee.email:
                 account.personal_email = employee.email.strip().lower()
                 update_fields.append("personal_email")
+            if employee.rut and not account.rut:
+                account.rut = employee.rut
+                update_fields.append("rut")
             account.save(update_fields=update_fields)
             write_audit(request.user, "users", "edit", f"Cuenta {account.code} vinculada a {employee.code}", account)
             return Response({"account": UserSerializer(account).data, "employee": EmployeeSerializer(employee).data})
@@ -221,28 +223,17 @@ class EmployeeViewSet(AuditMixin, viewsets.ModelViewSet):
             "account_type": request.data.get("account_type") or "standard",
             "role": request.data.get("role"),
             "employee": employee.id,
+            "rut": request.data.get("rut") or employee.rut,
+            "password": request.data.get("password"),
             "permissions": request.data.get("permissions"),
             "full_access": request.data.get("full_access", False),
-            "send_invite": True,
+            "send_invite": False,
         }
         serializer = UserWriteSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
         account = serializer.save()
-        sent, url, destination, reason = issue_invite(account)
-        write_audit(request.user, "users", "create", f"Cuenta {account.code} creada desde la ficha {employee.code} con usuario {account.email}", account)
-        write_audit(
-            request.user,
-            "users",
-            "invite",
-            f"Invitación {'enviada' if sent else 'generada'} para {account.email}"
-            + (f" al correo personal {destination}" if destination else ""),
-            account,
-        )
+        write_audit(request.user, "users", "create", f"Cuenta {account.code} creada desde la ficha {employee.code} con RUT {account.rut}", account)
         data = UserSerializer(account).data
-        data["invite_sent"] = sent
-        data["activation_url"] = url
-        data["invite_email"] = destination
-        data["invite_reason"] = reason
         return Response({"account": data, "employee": EmployeeSerializer(employee).data}, status=status.HTTP_201_CREATED)
 
 
