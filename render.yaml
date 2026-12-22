@@ -2,22 +2,18 @@ databases:
   - name: enjamarine-db
     databaseName: enjamarine
     user: enjamarine
-    plan: starter
+    plan: free
 
 services:
   - type: web
     name: enjamarine-api
     runtime: python
-    plan: starter
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     preDeployCommand: python manage.py migrate --noinput
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
     healthCheckPath: /api/health/
-    disk:
-      name: enjamarine-media
-      mountPath: /var/data/media
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
@@ -35,7 +31,5 @@ services:
         value: https://enjamarine.cl,https://www.enjamarine.cl
       - key: CSRF_TRUSTED_ORIGINS
         value: https://enjamarine.cl,https://www.enjamarine.cl,https://api.enjamarine.cl
-      - key: DJANGO_MEDIA_ROOT
-        value: /var/data/media
       - key: DJANGO_SECURE_SSL_REDIRECT
         value: "1"
