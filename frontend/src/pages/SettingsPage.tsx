@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import { isRutField, sanitizeRutInput } from "../rut";
 
 type Profile = {
   legal_name: string;
@@ -56,7 +57,7 @@ export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
     <div className="grid gap-5">
       {!embedded && (
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Administración</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Sistema</p>
           <h1 className="mt-1 text-3xl font-bold text-navy">Configuración y seguridad</h1>
         </div>
       )}
@@ -80,7 +81,7 @@ export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
               className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink"
               value={form[key]}
               disabled={!can("settings", "edit")}
-              onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+              onChange={(event) => setForm({ ...form, [key]: isRutField(key) ? sanitizeRutInput(event.target.value) : event.target.value })}
             />
           </label>
         ))}
@@ -98,7 +99,7 @@ export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
               className="rounded-xl border border-[#d7e3ea] px-3 py-2.5 font-medium text-ink"
               value={form[key]}
               disabled={!can("settings", "edit")}
-              onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+              onChange={(event) => setForm({ ...form, [key]: isRutField(key) ? sanitizeRutInput(event.target.value) : event.target.value })}
             />
           </label>
         ))}

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { Button } from "../components/ui/button";
+import { sanitizeRutInput } from "../rut";
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -45,7 +46,7 @@ export function LoginPage() {
           <p className="mt-2 text-sm text-[#5b717a]">Ingresa con tu RUT y la contraseña definida al crear la cuenta.</p>
           <label className="mt-6 grid gap-2 text-sm font-semibold text-sea">
             RUT
-            <input className="rounded-xl border border-[#d7e3ea] bg-foam px-4 py-3 font-medium text-ink outline-none focus:border-aqua" type="text" autoComplete="username" placeholder="12.345.678-9" value={rut} onChange={(e) => setRut(e.target.value)} required />
+            <input className="rounded-xl border border-[#d7e3ea] bg-foam px-4 py-3 font-medium text-ink outline-none focus:border-aqua" type="text" inputMode="text" autoComplete="username" placeholder="12.345.678-9" value={rut} onChange={(e) => setRut(e.target.value.includes("@") ? e.target.value : sanitizeRutInput(e.target.value))} required />
           </label>
           <label className="mt-4 grid gap-2 text-sm font-semibold text-sea">
             Contraseña

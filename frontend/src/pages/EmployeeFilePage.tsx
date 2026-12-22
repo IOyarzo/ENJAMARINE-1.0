@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, apiList, apiUrl, getAccess } from "../api";
 import { useAuth } from "../auth";
 import { SignaturePad } from "../components/SignaturePad";
+import { sanitizeRutInput } from "../rut";
 
 type Employee = Record<string, unknown> & {
   id: number;
@@ -438,7 +439,7 @@ export function EmployeeFilePage() {
         <form className="grid gap-5 rounded-3xl border border-[#d7e3ea] bg-white p-5 shadow-sm" onSubmit={saveEmployee}>
           <section className="grid gap-3 rounded-2xl bg-foam/70 p-4 md:grid-cols-2">
             <h2 className="text-sm font-bold text-navy md:col-span-2">Identificación</h2>
-            <label className="grid gap-1 text-sm">RUT<input name="rut" defaultValue={employee.rut || ""} className="rounded-xl border border-[#d7e3ea] px-3 py-2" /></label>
+            <label className="grid gap-1 text-sm">RUT<input name="rut" defaultValue={employee.rut || ""} onInput={(event) => { event.currentTarget.value = sanitizeRutInput(event.currentTarget.value); }} className="rounded-xl border border-[#d7e3ea] px-3 py-2" /></label>
             <label className="grid gap-1 text-sm">Nombres<input name="first_name" defaultValue={String(employee.first_name || "")} className="rounded-xl border border-[#d7e3ea] px-3 py-2" /></label>
             <label className="grid gap-1 text-sm">Apellidos<input name="last_name" defaultValue={String(employee.last_name || "")} className="rounded-xl border border-[#d7e3ea] px-3 py-2" /></label>
             <label className="grid gap-1 text-sm">Nacionalidad<input name="nationality" defaultValue={employee.nationality || ""} className="rounded-xl border border-[#d7e3ea] px-3 py-2" /></label>
@@ -516,7 +517,7 @@ export function EmployeeFilePage() {
             )}
             {!data.account && can("users", "create") && (
               <form className="mt-4 grid gap-3 md:grid-cols-2" onSubmit={createAccount}>
-                <input name="rut" placeholder="RUT" defaultValue={employee.rut || ""} required className="rounded-xl border border-[#d7e3ea] px-3 py-2" />
+                <input name="rut" placeholder="RUT" defaultValue={employee.rut || ""} required onInput={(event) => { event.currentTarget.value = sanitizeRutInput(event.currentTarget.value); }} className="rounded-xl border border-[#d7e3ea] px-3 py-2" />
                 <select name="role" className="rounded-xl border border-[#d7e3ea] px-3 py-2">
                   <option value="">Perfil</option>
                   {roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}

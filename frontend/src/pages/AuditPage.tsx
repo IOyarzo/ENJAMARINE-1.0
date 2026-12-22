@@ -17,7 +17,7 @@ export function AuditPage({ embedded = false }: { embedded?: boolean }) {
     <div className="grid gap-5">
       {!embedded && (
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Administración</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Sistema</p>
           <h1 className="mt-1 text-3xl font-bold text-navy">Auditoría</h1>
         </div>
       )}

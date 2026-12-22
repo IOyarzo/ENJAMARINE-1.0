@@ -4,6 +4,7 @@ import { api, apiList } from "../api";
 import { ACCESS_MODULES, ACTION_OPTIONS, fullPermissions } from "../access";
 import { useAuth } from "../auth";
 import { Badge } from "../components/ui/badge";
+import { sanitizeRutInput } from "../rut";
 import type { AccountType, ActionKey, Permissions, User } from "../types";
 
 type Role = { id: number; code: string; name: string; is_admin: boolean; permissions: Permissions };
@@ -282,7 +283,7 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
           <p className="text-sm font-semibold text-sea">Usuarios, roles y permisos</p>
         ) : (
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Administración</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Sistema</p>
             <h1 className="mt-1 text-3xl font-bold text-navy">Usuarios y permisos</h1>
           </div>
         )}
@@ -390,7 +391,7 @@ export function UsersPage({ embedded = false }: { embedded?: boolean }) {
                     value={form.rut}
                     required={formMode === "create"}
                     placeholder="12.345.678-9"
-                    onChange={(event) => setForm({ ...form, rut: event.target.value })}
+                    onChange={(event) => setForm({ ...form, rut: sanitizeRutInput(event.target.value) })}
                   />
                   {form.rut && (
                     <button type="button" className="rounded-full border border-[#d7e3ea] px-3 text-sm font-bold text-navy" onClick={() => copyUsername(form.rut)}>Copiar</button>

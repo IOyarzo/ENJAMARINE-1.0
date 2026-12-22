@@ -7,10 +7,12 @@ import { Badge, statusTone } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Modal } from "../components/ui/dialog";
 import type { Field, ModuleConfig, ModuleView } from "../modules";
+import { isRutField, sanitizeRutInput } from "../rut";
 
 type Row = Record<string, unknown>;
 
-const ADMIN_KEYS = new Set(["hr", "contracts", "payroll", "users", "audit", "settings"]);
+const ADMIN_KEYS = new Set(["hr", "contracts", "payroll"]);
+const SYSTEM_KEYS = new Set(["users", "audit", "settings"]);
 const PAGE_SIZE = 12;
 
 const IDENTITY = new Set(["rut", "first_name", "last_name", "nationality", "birth_date", "full_name", "name", "code"]);
@@ -212,7 +214,7 @@ export function ModulePage({ config, embedded = false }: { config: ModuleConfig;
           <p className="text-sm font-semibold text-sea">{config.title}</p>
         ) : (
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">{ADMIN_KEYS.has(config.key) ? "Administración" : "Operaciones"}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">{SYSTEM_KEYS.has(config.key) ? "Sistema" : ADMIN_KEYS.has(config.key) ? "Administración" : "Operaciones"}</p>
             <h1 className="mt-1 text-3xl font-bold text-navy">{config.title}</h1>
           </div>
         )}
@@ -442,7 +444,7 @@ function FieldInput({
           ))}
         </select>
       ) : (
-        <input name={field.name} type={field.type || "text"} defaultValue={initial} required={field.required} className="rounded-xl border border-[#d7e3ea] px-3 py-2 font-medium text-ink" />
+        <input name={field.name} type={field.type || "text"} defaultValue={initial} required={field.required} onInput={isRutField(field.name) ? (event) => { event.currentTarget.value = sanitizeRutInput(event.currentTarget.value); } : undefined} className="rounded-xl border border-[#d7e3ea] px-3 py-2 font-medium text-ink" />
       )}
     </label>
   );

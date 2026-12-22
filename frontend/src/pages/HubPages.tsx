@@ -42,7 +42,7 @@ export function SecurityHubPage() {
   return (
     <div className="grid gap-5">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Administración</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Sistema</p>
         <h1 className="mt-1 text-3xl font-bold text-navy">Seguridad y usuarios</h1>
         <p className="mt-2 text-sm text-[#5b717a]">Cuentas, roles, permisos e historial de acciones.</p>
       </div>
@@ -56,7 +56,7 @@ export function SettingsHubPage() {
   return (
     <div className="grid gap-5">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Administración</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-aqua">Sistema</p>
         <h1 className="mt-1 text-3xl font-bold text-navy">Configuración</h1>
         <p className="mt-2 text-sm text-[#5b717a]">Datos legales y de contacto de la empresa.</p>
       </div>

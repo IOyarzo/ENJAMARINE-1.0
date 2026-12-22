@@ -2,6 +2,7 @@ import { CheckCircle2, Eye, Paperclip, Pencil, Plus, Search, Trash2 } from "luci
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { api, apiList } from "../api";
 import { useAuth } from "../auth";
+import { sanitizeRutInput } from "../rut";
 
 type Worker = { id: number; code: string; full_name: string; rut: string | null; position: string };
 type Pontoon = { id: number; code: string; name: string; farm_name?: string };
@@ -538,7 +539,7 @@ export function LogbookPage({ embedded = false }: { embedded?: boolean }) {
           <option value="">Trabajador</option>
           {workers.map((worker) => <option key={worker.id} value={worker.id}>{worker.code} · {worker.full_name}</option>)}
         </select>
-        <input className="rounded-xl border border-[#d7e3ea] px-3 py-3 text-sm" placeholder="RUT" value={rutFilter} onChange={(event) => setRutFilter(event.target.value)} />
+        <input className="rounded-xl border border-[#d7e3ea] px-3 py-3 text-sm" placeholder="RUT" value={rutFilter} onChange={(event) => setRutFilter(sanitizeRutInput(event.target.value))} />
         <select className="rounded-xl border border-[#d7e3ea] px-3 py-3 text-sm" value={pontoonFilter} onChange={(event) => setPontoonFilter(event.target.value)}>
           <option value="">Centro o pontón</option>
           {pontoonOptions.map((pontoon) => <option key={pontoon.id} value={pontoon.id}>{pontoon.code ? `${pontoon.code} · ` : ""}{pontoon.name}</option>)}

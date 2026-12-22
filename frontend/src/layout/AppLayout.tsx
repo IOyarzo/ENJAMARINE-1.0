@@ -27,6 +27,9 @@ type NavItem = {
 const ADMIN_ITEMS: NavItem[] = [
   { to: "/personal", label: "Gestión de Personal", modules: ["hr", "contracts"], icon: Users },
   { to: "/remuneraciones", label: "Remuneraciones", modules: ["payroll"], icon: Wallet },
+];
+
+const SYSTEM_ITEMS: NavItem[] = [
   { to: "/seguridad", label: "Seguridad y usuarios", modules: ["users", "audit"], icon: Settings },
   { to: "/configuracion", label: "Configuración", modules: ["settings"], icon: Settings },
 ];
@@ -65,16 +68,20 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("enjamarine.sidebar") === "collapsed");
   const adminItems = useMemo(() => ADMIN_ITEMS.filter((item) => item.modules.some((module) => can(module))), [can]);
   const opsItems = useMemo(() => OPS_ITEMS.filter((item) => item.modules.some((module) => can(module))), [can]);
+  const systemItems = useMemo(() => SYSTEM_ITEMS.filter((item) => item.modules.some((module) => can(module))), [can]);
   const adminActive = adminItems.some((item) => isActivePath(location.pathname, item.to));
   const opsActive = opsItems.some((item) => isActivePath(location.pathname, item.to));
+  const systemActive = systemItems.some((item) => isActivePath(location.pathname, item.to));
   const [adminOpen, setAdminOpen] = useState(true);
   const [opsOpen, setOpsOpen] = useState(true);
+  const [systemOpen, setSystemOpen] = useState(true);
 
   useEffect(() => {
     if (adminActive) setAdminOpen(true);
     if (opsActive) setOpsOpen(true);
+    if (systemActive) setSystemOpen(true);
     setOpen(false);
-  }, [adminActive, opsActive, location.pathname]);
+  }, [adminActive, opsActive, systemActive, location.pathname]);
 
   function toggleCollapsed() {
     setCollapsed((value) => {
@@ -132,6 +139,17 @@ export function AppLayout() {
                 collapsed={collapsed}
                 onToggle={() => setOpsOpen((value) => !value)}
                 items={opsItems}
+                pathname={location.pathname}
+              />
+            )}
+
+            {systemItems.length > 0 && (
+              <NavGroup
+                title="Sistema"
+                open={systemOpen || collapsed}
+                collapsed={collapsed}
+                onToggle={() => setSystemOpen((value) => !value)}
+                items={systemItems}
                 pathname={location.pathname}
               />
             )}
