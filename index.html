@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ENJAMARINE · Servicios acuícolas</title>
   <meta name="description" content="Operarios para centros de cultivo de salmón en mar. Armado, cosecha, mortalidad, alimentación y apoyo de centro. Puerto Montt." />
-  <meta name="theme-color" content="#061824" />
+  <meta name="theme-color" content="#08263d" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -13,9 +13,8 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=29" />
-  <link rel="stylesheet" href="ux.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=26" />
   <link rel="preload" as="image" href="img/enjamarine-hero-1920x1080.webp" imagesrcset="img/enjamarine-hero-1920x1080.webp 1920w, img/enjamarine-hero-3840x2160.webp 3840w" imagesizes="100vw" />
 </head>
 <body>
@@ -26,8 +25,8 @@
   <header class="nav">
     <a class="brand" href="#inicio" aria-label="ENJAMARINE servicios acuícolas">
       <span class="brand-mark">
-        <img class="logo-on-dark" src="img/logo-mark-light.png" alt="" width="62" height="62" />
-        <img class="logo-on-light" src="img/logo-mark.png" alt="" width="62" height="62" />
+        <img class="logo-on-dark" src="img/logo-mark-light.png" alt="" />
+        <img class="logo-on-light" src="img/logo-mark.png" alt="" />
       </span>
       <span class="brand-text">
         <strong class="brand-name"><span>ENJA</span><span>MARINE</span></strong>
@@ -60,18 +59,53 @@
         width="1920"
         height="1080"
         alt=""
-        fetchpriority="high"
       />
     </div>
     <div class="hero-veil"></div>
-    <div class="hero-wave" aria-hidden="true">
-      <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
-        <path d="M0,42 C180,78 320,8 520,36 C720,64 860,18 1040,40 C1200,60 1320,28 1440,44 L1440,80 L0,80 Z" />
-      </svg>
-    </div>
     <div class="hero-content">
       <p class="badge">Inversiones Enjamarine SpA</p>
-      <h1>Servicios <em>acuícolas.</em></h1>
+      <h1>Servicios <span class="hero-title-tail"><em>acuícolas.</em><span class="hero-leap" aria-hidden="true">
+        <span class="hero-leap-stage">
+          <span class="hero-leap-fish">
+          <svg viewBox="0 0 168 72" focusable="false">
+            <defs>
+              <linearGradient id="enja-salmon-body" x1="28" y1="10" x2="154" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e7f8fb"/>
+                <stop offset="34%" stop-color="#9fe4ef"/>
+                <stop offset="68%" stop-color="#4eb4c8"/>
+                <stop offset="100%" stop-color="#1b8fb0"/>
+              </linearGradient>
+              <linearGradient id="enja-salmon-belly" x1="52" y1="34" x2="140" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f7fdfe" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#d4f1f6" stop-opacity="0.15"/>
+              </linearGradient>
+            </defs>
+            <g class="hero-leap-tail">
+              <path d="M40 36c-7-1-14-8-24-20-2 8-1 14 1 20-2 6-3 12-1 20 10-12 17-19 24-20Z" fill="#6ec6d6"/>
+              <path d="M38 36c-5-1-10-6-17-14 1 6 1 10 2 14-1 4-1 8-2 14 7-8 12-13 17-14Z" fill="#c5eef4" opacity="0.5"/>
+            </g>
+            <path d="M38 36c6-4 10-6 16-7 8-9 24-16 46-16 18 0 34 5 46 13 6 4 11 8 14 10 2 1 3 2 3 3s-1 2-3 3c-3 2-8 6-14 10-12 8-28 13-46 13-22 0-38-7-46-16-6-1-10-3-16-7Z" fill="url(#enja-salmon-body)"/>
+            <path d="M58 40c12 9 28 13 46 12 16-1 30-6 40-14-10 10-24 16-42 17-20 1-36-4-48-13 1-1 3-2 4-2Z" fill="url(#enja-salmon-belly)"/>
+            <path d="M78 14c5-9 16-12 26-6-7 3-13 6-18 10-3-1-6-2-8-4Z" fill="#187ea0"/>
+            <path d="M118 20c3-4 8-5 12-2-3 2-6 3-8 5-2 0-3-1-4-3Z" fill="#1b8fb0"/>
+            <path d="M96 50c-1 7-6 13-13 16 5-6 8-11 9-16 1 0 3 0 4 0Z" fill="#5ebfd0"/>
+            <path d="M112 50c2 6 1 11-3 15 1-5 1-10 0-14 1-1 2-1 3-1Z" fill="#4eafc2" opacity="0.9"/>
+            <path d="M70 34c18-2 38-1 56 4" fill="none" stroke="#eaf9fb" stroke-width="1.3" stroke-linecap="round" opacity="0.38"/>
+            <path d="M148 34c4 1 7 3 9 5" fill="none" stroke="#0b3a62" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+            <circle cx="140" cy="31" r="3.3" fill="#08263d"/>
+            <circle cx="141.2" cy="30" r="1.15" fill="#eef6f8"/>
+          </svg>
+          </span>
+        </span>
+        <i class="hero-leap-ripple"></i>
+        <i class="hero-leap-ripple"></i>
+        <i class="hero-leap-splash"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+        <i class="hero-leap-drop"></i>
+      </span></span></h1>
       <p class="hero-sub">
         Operarios para centros de cultivo en mar. Armamos la cuadrilla,
         cubrimos el turno y el centro sigue operando.
@@ -89,14 +123,9 @@
   </section>
 
   <section id="nosotros" class="about">
-    <div class="about-editorial">
-      <figure class="about-photo reveal">
-        <picture>
-          <source srcset="img/svc-general.webp" type="image/webp" />
-          <img src="img/svc-general.jpg" alt="Apoyo general en pontón y muelle" width="1280" height="400" loading="lazy" decoding="async" />
-        </picture>
-      </figure>
-      <div class="about-story reveal">
+    <div class="about-bento">
+      <div class="about-story about-tile reveal">
+        <span class="about-glow" aria-hidden="true"></span>
         <p class="kicker dark">Quiénes somos</p>
         <h2>Una empresa del sur, para la operación acuícola.</h2>
         <div class="about-copy">
@@ -116,9 +145,8 @@
           </p>
         </div>
       </div>
-    </div>
-    <div class="about-split">
-      <article class="about-mission reveal">
+      <article class="about-card about-mission about-tile reveal">
+        <span class="about-glow" aria-hidden="true"></span>
         <p class="kicker dark">Misión</p>
         <h3>Apoyo confiable en cada faena.</h3>
         <p>
@@ -129,7 +157,9 @@
           desarrollo de nuestros trabajadores.
         </p>
       </article>
-      <article class="about-vision reveal">
+      <article class="about-card about-vision about-card-dark about-tile reveal">
+        <span class="about-glow" aria-hidden="true"></span>
+        <span class="about-tide" aria-hidden="true"></span>
         <p class="kicker light">Visión</p>
         <h3>La referencia de apoyo en el sur.</h3>
         <p>
@@ -139,6 +169,11 @@
           de relaciones de largo plazo con nuestros clientes.
         </p>
       </article>
+      <blockquote class="about-quote about-tile reveal">
+        <span class="about-glow" aria-hidden="true"></span>
+        <p>Si a nuestros clientes les va bien, a todos nos va bien.</p>
+        <i class="about-quote-line" aria-hidden="true"></i>
+      </blockquote>
     </div>
   </section>
 
@@ -163,11 +198,11 @@
     <div class="shots">
       <article class="shot reveal">
         <div class="shot-frame">
-          <picture>
-            <source srcset="img/svc-armado.webp" type="image/webp" />
-            <img src="img/svc-armado.jpg" alt="Operarios en redes de un centro de cultivo" width="1280" height="720" loading="lazy" decoding="async" />
-          </picture>
+          <img src="img/svc-armado.jpg" alt="Operarios en redes de un centro de cultivo" />
           <span class="shot-tag">01</span>
+          <span class="shot-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg>
+          </span>
         </div>
         <div class="shot-body">
           <h3>Armado y desarme de centros</h3>
@@ -182,11 +217,11 @@
       </article>
       <article class="shot reveal">
         <div class="shot-frame">
-          <picture>
-            <source srcset="img/svc-cosecha.webp" type="image/webp" />
-            <img src="img/svc-cosecha.jpg" alt="Faena de cosecha en mar" width="1280" height="720" loading="lazy" decoding="async" />
-          </picture>
+          <img src="img/svc-cosecha.jpg" alt="Faena de cosecha en mar" />
           <span class="shot-tag">02</span>
+          <span class="shot-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 12.2c2.8-3.6 7.4-5.6 12.2-4.2 2.2.6 4.2 2.2 5.2 4.2-1 2-3 3.6-5.2 4.2-4.8 1.4-9.4-.6-12.2-4.2Z"/><path d="M2.8 12.2 1.2 9.4v5.6l1.6-2.8Z"/><path d="M14.8 8.6c.4 1.2.4 2.4 0 3.6"/><circle cx="16.6" cy="11.2" r=".65" fill="currentColor" stroke="none"/></svg>
+          </span>
         </div>
         <div class="shot-body">
           <h3>Operarios para cosecha</h3>
@@ -200,11 +235,11 @@
       </article>
       <article class="shot reveal">
         <div class="shot-frame">
-          <picture>
-            <source srcset="img/svc-mortalidad.webp" type="image/webp" />
-            <img src="img/svc-mortalidad.jpg" alt="Apoyo operacional en pontón" width="1280" height="720" loading="lazy" decoding="async" />
-          </picture>
+          <img src="img/svc-mortalidad.jpg" alt="Apoyo operacional en pontón" />
           <span class="shot-tag">03</span>
+          <span class="shot-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5h8l1.5 2.2H19a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 20.7H5A1.5 1.5 0 0 1 3.5 19.2v-11A1.5 1.5 0 0 1 5 6.7h1.5L8 4.5Z"/><path d="M8.2 13.2 10.6 15.6 15.8 10"/></svg>
+          </span>
         </div>
         <div class="shot-body">
           <h3>Apoyo a centro · mortalidad</h3>
@@ -218,11 +253,11 @@
       </article>
       <article class="shot reveal">
         <div class="shot-frame">
-          <picture>
-            <source srcset="img/svc-alimentacion.webp" type="image/webp" />
-            <img src="img/svc-alimentacion.jpg" alt="Alimentación en centro de cultivo" width="1280" height="720" loading="lazy" decoding="async" />
-          </picture>
+          <img src="img/svc-alimentacion.jpg" alt="Alimentación en centro de cultivo" />
           <span class="shot-tag">04</span>
+          <span class="shot-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h16l-1.4 9.2a2 2 0 0 1-2 1.7H7.4a2 2 0 0 1-2-1.7L4 8.5Z"/><path d="M8 8.5V6.8A4 4 0 0 1 12 3a4 4 0 0 1 4 3.8v1.7"/><path d="M9.2 13.2h5.6"/></svg>
+          </span>
         </div>
         <div class="shot-body">
           <h3>Apoyo en alimentación</h3>
@@ -234,11 +269,11 @@
       </article>
       <article class="shot shot-wide reveal">
         <div class="shot-frame">
-          <picture>
-            <source srcset="img/svc-general.webp" type="image/webp" />
-            <img src="img/svc-general.jpg" alt="Apoyo general en pontón y muelle" width="1280" height="400" loading="lazy" decoding="async" />
-          </picture>
+          <img src="img/svc-general.jpg" alt="Apoyo general en pontón y muelle" />
           <span class="shot-tag">05</span>
+          <span class="shot-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.2" r="2.1"/><path d="M12 7.3v11.2M7.2 11.2h9.6M5.5 18.5c1.8-2.4 4-3.6 6.5-3.6s4.7 1.2 6.5 3.6"/></svg>
+          </span>
         </div>
         <div class="shot-body">
           <h3>Apoyo general de centro</h3>
@@ -255,59 +290,26 @@
   </section>
 
   <section id="trabajo" class="trabajo">
-    <div class="crew reveal">
-      <figure class="crew-photo">
-        <picture>
-          <source srcset="img/svc-armado.webp" type="image/webp" />
-          <img src="img/svc-armado.jpg" alt="Operarios en redes de un centro de cultivo" width="1280" height="720" loading="lazy" decoding="async" />
-        </picture>
-      </figure>
-      <div class="info-block">
-        <p class="kicker dark">Personal</p>
-        <h2>Listos para entrar al centro.</h2>
-        <ul class="crew-list">
-          <li>
-            <span class="crew-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M8 7h8"/><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
-            </span>
-            Cursos de primeros auxilios, trabajo en altura y uso de EPP
-          </li>
-          <li>
-            <span class="crew-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 6.5-6 10-6s7.5 2 10 6c-2.5 4-6.5 6-10 6s-7.5-2-10-6Z"/><circle cx="12" cy="12" r="2.4"/></svg>
-            </span>
-            Experiencia real en centros de cultivo de agua de mar y agua dulce
-          </li>
-          <li>
-            <span class="crew-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5 11 13.5 15.5 9"/><path d="M4 19.5V6.8A1.8 1.8 0 0 1 5.8 5h8.4L20 10.2V19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5Z"/><path d="M14 5v5h6"/></svg>
-            </span>
-            Evaluación física y psicológica apta para el centro
-          </li>
-          <li>
-            <span class="crew-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6.2v5.3c0 4.3 2.8 7.4 7 8.5 4.2-1.1 7-4.2 7-8.5V6.2L12 3Z"/><path d="M9.2 12.1 11 14l3.8-4"/></svg>
-            </span>
-            Normas de seguridad, bioseguridad y medio ambiente
-          </li>
-          <li>
-            <span class="crew-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6.5 9.5-6.5S21.5 12 21.5 12s-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
-            </span>
-            Supervisión permanente en terreno
-          </li>
-        </ul>
-      </div>
+    <div class="info-block reveal">
+      <p class="kicker dark">Personal</p>
+      <h2>Listos para entrar al centro.</h2>
+      <ul>
+        <li>Cursos de primeros auxilios, trabajo en altura y uso de EPP</li>
+        <li>Experiencia real en centros de cultivo de agua de mar y agua dulce</li>
+        <li>Evaluación física y psicológica apta para el centro</li>
+        <li>Normas de seguridad, bioseguridad y medio ambiente</li>
+        <li>Supervisión permanente en terreno</li>
+      </ul>
     </div>
-    <div class="info-block work-flow reveal">
+    <div class="info-block reveal">
       <p class="kicker dark">Formas de trabajo</p>
       <h2>Nos adaptamos a su turno.</h2>
-      <ol class="work-steps">
+      <ul>
         <li><b>Cuadrillas por faena o turno</b></li>
         <li><b>Personal permanente:</b> mortalidad, alimentación y apoyo general, con rotación programada.</li>
         <li>Turnos 7×7, 10×10, 14×14 o turnos especiales del mandante.</li>
         <li>Ingreso, inducción y seguridad según sus protocolos internos.</li>
-      </ol>
+      </ul>
     </div>
   </section>
 
@@ -335,17 +337,16 @@
     <form id="lead-form" class="reveal">
       <div class="form-progress" aria-hidden="true"></div>
       <p class="form-title">Solicitud de cotización</p>
-      <p class="form-hint">Los campos con * son obligatorios. Te respondemos con una propuesta para el centro.</p>
-      <label>Nombre *
+      <label>Nombre
         <input name="nombre" required placeholder="Nombre y apellido" autocomplete="name" />
       </label>
-      <label>Empresa o centro *
+      <label>Empresa o centro
         <input name="empresa" required placeholder="Empresa o centro de cultivo" />
       </label>
-      <label>Correo *
+      <label>Correo
         <input name="email" type="email" required placeholder="correo@empresa.cl" autocomplete="email" />
       </label>
-      <label>Qué necesita *
+      <label>Qué necesita
         <select name="interes" required>
           <option value="">Seleccione un servicio</option>
           <option>Armado y desarme</option>
@@ -359,7 +360,7 @@
       <label>Detalle
         <textarea name="mensaje" rows="3" placeholder="Fechas, turnos y número de operarios"></textarea>
       </label>
-      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" />
       <button type="submit">
         <span class="btn-label">Enviar</span>
         <span class="btn-wait">
@@ -370,11 +371,6 @@
       <p id="form-note" hidden role="status">Recibido. Te contactamos a la brevedad.</p>
     </form>
   </section>
-
-  <div class="mobile-cta">
-    <a class="cta-primary" href="#contacto">Cotizar</a>
-    <a class="cta-secondary" href="/portal/">Portal</a>
-  </div>
 
   <footer>
     <div class="foot-sea" aria-hidden="true">
@@ -390,7 +386,7 @@
     </div>
     <div class="foot-grid">
       <div class="foot-brand">
-        <img src="img/logo-light.png" alt="ENJAMARINE servicios acuícolas" width="220" height="88" />
+        <img src="img/logo-light.png" alt="ENJAMARINE servicios acuícolas" />
         <p>Inversiones Enjamarine SpA · Servicios acuícolas · Puerto Montt</p>
       </div>
       <nav class="foot-links" aria-label="Pie de página">
@@ -407,6 +403,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="mail-config.js"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
